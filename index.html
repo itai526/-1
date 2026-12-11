@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>חשבון פתוח</title>
+<meta name="claude:search" content="חשבון פתוח היא אפליקציה בעברית לניהול נקמות קטנוניות ובלתי מזיקות, שאפשר להתקין על הטלפון. רושמים מי עצבן ומה עשה, מקבלים רעיונות לנקמות בלתי מזיקות, קובעים מועד, מקבלים תזכורת ומסמנים בוצע או סלחתי. מסך בית, רשימה, מחולל נקמות והגדרות, בכחול ואדום עם קבלה וברקוד. גם: grudge tracker, revenge planner, PWA.">
+<meta name="theme-color" content="#14137a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="חשבון פתוח">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--navy:#14137a;--red:#e2353b;
+--bg:light-dark(#f1f0f8,#0a0a26);--card:light-dark(#ffffff,#17164a);--ink:light-dark(#121040,#f3f2ff);
+--mute:light-dark(#5d5c88,#aeacd8);--line:light-dark(#e0dff0,#2e2d6e);--chip:light-dark(#ecebf8,#24235f);
+--brand:light-dark(#14137a,#a9a7ff);--blue:light-dark(#1d4fd8,#8fb0ff);--ok:light-dark(#18794a,#6fdc9c);
+--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip;overscroll-behavior-y:none}
+h1,h2,h3,.disp{font-family:"Secular One",Rubik,sans-serif;font-weight:400;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+svg.i{width:22px;height:22px;flex:none}
+
+/* app shell */
+.bar{position:sticky;top:0;z-index:15;background:var(--navy);color:#fff;padding:calc(10px + var(--sat)) 16px 10px;display:flex;align-items:center;gap:12px;min-height:60px}
+.bar h1{font-size:24px;flex:1}
+.bar .ib{background:#ffffff1a;border:0;color:#fff;width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
+.bar .mark{width:36px;height:36px;border-radius:10px;background:var(--red);display:grid;place-items:center;font-family:"Secular One";font-size:22px;transform:rotate(-6deg)}
+main{max-width:760px;margin:auto;padding:16px 16px calc(110px + var(--sab))}
+.screen{display:grid;gap:16px;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+nav.tabs{position:fixed;inset:auto 0 0 0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;padding:6px 4px calc(6px + var(--sab));max-width:100%}
+nav.tabs button{background:none;border:0;min-height:54px;color:var(--mute);font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px}
+nav.tabs button[aria-current=page]{color:var(--brand);font-weight:700}
+nav.tabs button[aria-current=page] svg{stroke-width:2.5}
+nav.tabs .fab{width:62px;height:62px;min-height:0;border-radius:20px;background:var(--red);color:#fff;margin:-26px auto 0;box-shadow:0 8px 20px #e2353b66;justify-self:center}
+nav.tabs .fab svg{width:30px;height:30px}
+@media(min-width:900px){nav.tabs{max-width:560px;margin:auto;border-radius:22px 22px 0 0;border:1px solid var(--line);border-bottom:0}}
+
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 2px 10px #14136012}
+.card h3{font-size:20px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h3 a,.link{font-family:Rubik;font-size:14px;color:var(--brand);background:none;border:0;padding:6px 0;min-height:36px}
+.hero{background:var(--navy);color:#fff;border-radius:22px;padding:20px;position:relative;overflow:hidden}
+.hero h2{font-size:clamp(28px,7vw,40px)}
+.hero p{margin:6px 0 0;color:#cfcef6}
+.hero .stripes{position:absolute;inset:auto -10px -6px auto;width:150px;height:60px;opacity:.18;background:repeating-linear-gradient(90deg,#fff 0 3px,transparent 3px 6px,#fff 6px 7px,transparent 7px 11px,#fff 11px 15px,transparent 15px 18px)}
+.hero .big{display:flex;gap:18px;margin-top:16px;flex-wrap:wrap}
+.hero .big div{background:#ffffff14;border-radius:14px;padding:8px 14px}
+.hero .big b{font-family:"Secular One";font-size:30px;display:block;line-height:1.1}
+.hero .big span{font-size:13px;color:#cfcef6}
+
+/* rows */
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px 14px;border:0;text-align:start;width:100%;box-shadow:0 2px 10px #14136010}
+.card .row{box-shadow:none;background:var(--chip);}
+.av{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-family:"Secular One";font-size:20px;color:#fff;background:var(--navy)}
+.av.hot{background:var(--red)}
+.row .t{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .e{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:13px;color:var(--mute)}
+.pill{background:var(--chip);border-radius:99px;padding:2px 10px;font-size:12px;white-space:nowrap;color:var(--ink)}
+.card .row .pill{background:var(--card)}
+.pill.hot{background:var(--red);color:#fff}
+.pill.ok{background:var(--ok);color:var(--card)}
+.pill.blue{background:var(--blue);color:var(--card)}
+.qk{width:44px;height:44px;border-radius:12px;border:2px solid var(--red);background:transparent;color:var(--red);display:grid;place-items:center}
+.empty{text-align:center;padding:28px 10px;color:var(--mute)}
+.empty .disp{font-size:24px;color:var(--ink);display:block;margin-bottom:6px}
+
+/* controls */
+.btn{min-height:46px;padding:10px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.navy{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns .btn{flex:1 1 140px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--chip);border-radius:14px;padding:4px;gap:4px}
+.seg button{border:0;background:none;min-height:40px;border-radius:10px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--card);font-weight:700;box-shadow:0 1px 4px #0002}
+.search{width:100%;min-height:46px;border-radius:14px;border:0;background:var(--card);padding:10px 14px;font-size:16px;box-shadow:0 2px 10px #14136010}
+.tools{display:flex;gap:8px;align-items:center}
+.tools select{min-height:46px;border-radius:14px;border:0;background:var(--card);padding:0 12px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{cursor:pointer}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:99px;background:var(--chip);border:2px solid transparent;font-size:15px}
+.chips input:checked+span{background:var(--navy);color:#fff}
+.chips input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+
+/* sheets */
+.sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:#0a0a26aa}
+.sheet .panel{background:var(--bg);width:100%;max-width:640px;max-height:94dvh;overflow:auto;border-radius:24px 24px 0 0;padding:8px 16px calc(20px + var(--sab));animation:up .22s ease}
+@keyframes up{from{transform:translateY(40px);opacity:.5}}
+@media(min-width:700px){.sheet{align-items:center}.sheet .panel{border-radius:24px;max-height:88dvh}}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 10px}
+.sh-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sh-head h2{flex:1;font-size:26px}
+.x{width:44px;height:44px;border-radius:12px;border:0;background:var(--chip);display:grid;place-items:center}
+form.f{display:grid;gap:14px}
+.fl{display:grid;gap:6px;font-weight:500}
+.fl small{font-weight:400;color:var(--mute)}
+.f input[type=text],.f input[type=date],.f textarea,.notes{width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:10px 12px;font-size:16px}
+.f textarea,.notes{min-height:84px;resize:vertical}
+.range{display:flex;align-items:center;gap:12px}
+.range input{flex:1;accent-color:var(--red);height:34px}
+.range output{font-family:"Secular One";font-size:28px;width:2.2ch;text-align:center}
+.ins{color:var(--red);font-weight:700;min-height:1.5em}
+.warn{background:light-dark(#ffe6e6,#4a1020);border:2px solid var(--red);border-radius:14px;padding:10px 12px}
+
+/* detail */
+.dt-top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.dt-top .av{width:60px;height:60px;font-size:28px;border-radius:18px}
+.dt-top h2{font-size:28px}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kv div{background:var(--card);border-radius:14px;padding:10px 12px}
+.kv span{display:block;font-size:13px;color:var(--mute)}
+.kv b{font-weight:700}
+.meter{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#f59e0b,var(--red))}
+.plan{background:var(--card);border-radius:14px;padding:12px 14px;border-inline-start:5px solid var(--red)}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.log li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.log li::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--brand)}
+.log time{color:var(--mute);font-size:12px}
+
+/* receipt widget */
+.rc{background:light-dark(#fffdf6,#1c1b52);border-radius:14px 14px 0 0;padding:14px 16px 22px;position:relative;font-variant-numeric:tabular-nums}
+.rc::after{content:"";position:absolute;inset:auto 0 -11px 0;height:12px;background:linear-gradient(135deg,light-dark(#fffdf6,#1c1b52) 50%,transparent 50%) 0 0/12px 12px repeat-x,linear-gradient(225deg,light-dark(#fffdf6,#1c1b52) 50%,transparent 50%) 0 0/12px 12px repeat-x}
+.rc div{display:flex;justify-content:space-between;padding:2px 0;font-size:15px}
+.rc .sum{font-family:"Secular One";font-size:22px;border-top:2px dashed var(--mute);margin-top:6px;padding-top:8px}
+.barcode{height:40px;width:100%;margin-top:10px;display:block}
+.barcode rect{fill:var(--ink)}
+
+/* generator */
+.gen-out{min-height:170px;display:grid;place-items:center;text-align:center;padding:20px;border-radius:18px;background:var(--navy);color:#fff}
+.gen-out p{font-family:"Secular One";font-size:clamp(22px,5.4vw,30px);margin:0;line-height:1.3}
+.gen-out small{display:block;color:#cfcef6;margin-top:8px}
+
+/* settings */
+.set{display:grid;gap:0;padding:4px 16px}
+.set > div,.set > label{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);min-height:56px}
+.set > :last-child{border-bottom:0}
+.set .grow{flex:1}
+.set small{display:block;color:var(--mute);font-size:13px}
+.sw{appearance:none;width:52px;height:32px;border-radius:99px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:right .15s}
+.sw:checked{background:var(--ok)}
+.sw:checked::after{right:23px}
+
+.banner{display:flex;gap:12px;align-items:center;background:var(--card);border:2px solid var(--red);border-radius:18px;padding:12px 14px}
+.banner .grow{flex:1}
+.banner b{display:block}
+.banner small{color:var(--mute)}
+
+.toast{position:fixed;inset-inline:16px;bottom:calc(92px + var(--sab));margin:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:60;box-shadow:0 8px 30px #0005}
+.toast button{background:none;border:2px solid currentColor;color:inherit;border-radius:10px;min-height:38px;padding:4px 12px}
+.pop{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:70}
+.pop span{font-family:"Secular One";font-size:clamp(38px,11vw,76px);color:#fff;background:var(--red);padding:8px 26px;border-radius:20px;transform:rotate(-8deg) scale(.4);opacity:0;animation:pop 1.1s ease forwards;box-shadow:8px 8px 0 var(--navy)}
+@keyframes pop{20%{transform:rotate(-8deg) scale(1.08);opacity:1}70%{transform:rotate(-8deg) scale(1);opacity:1}100%{opacity:0}}
+
+/* onboarding */
+.onb{position:fixed;inset:0;z-index:80;background:var(--navy);color:#fff;display:grid;place-items:center;padding:calc(24px + var(--sat)) 24px calc(24px + var(--sab));overflow:auto}
+.onb .in{max-width:420px;display:grid;gap:18px;text-align:center}
+.onb .icon{width:110px;height:110px;border-radius:28px;margin:auto;background:var(--red);display:grid;place-items:center;font-family:"Secular One";font-size:64px;transform:rotate(-6deg);box-shadow:8px 8px 0 #ffffff30}
+.onb h1{font-size:40px}
+.onb ul{list-style:none;padding:0;margin:0;display:grid;gap:10px;text-align:start}
+.onb li{display:flex;gap:12px;align-items:center;background:#ffffff14;border-radius:14px;padding:10px 14px}
+.onb li b{display:block}
+.onb li span{font-size:14px;color:#cfcef6}
+.onb .fine{font-size:13px;color:#cfcef6}
+
+dialog{border:0;border-radius:22px;padding:0;max-width:min(440px,92vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#0a0a26cc}
+dialog .dc{padding:22px;display:grid;gap:12px}
+dialog h2{font-size:24px}
+dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pop span{opacity:1;transform:rotate(-8deg)}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="mark" aria-hidden="true">ח</div>
+  <h1 id="title">חשבון פתוח</h1>
+  <button class="ib" type="button" id="topSearch" aria-label="חיפוש"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+</header>
+
+<main>
+  <!-- בית -->
+  <section class="screen" data-view="home">
+    <div class="banner" id="installBanner" hidden>
+      <div class="grow"><b>להתקין את האפליקציה</b><small>אייקון במסך הבית, מסך מלא ועבודה בלי אינטרנט</small></div>
+      <button class="btn pri" type="button" data-act="install">התקנה</button>
+    </div>
+    <div class="hero">
+      <h2 id="greet">ערב טוב</h2>
+      <p id="heroLine"></p>
+      <div class="big" id="heroStats"></div>
+      <div class="stripes"></div>
+    </div>
+    <div class="card">
+      <h3>להיום <span class="pill" id="todayCount">0</span></h3>
+      <div class="rows" id="todayList"></div>
+    </div>
+    <div class="card">
+      <h3>מתבשלות <button class="link" type="button" data-go="list">לכל הרשימה</button></h3>
+      <div class="rows" id="cookList"></div>
+    </div>
+    <div class="card">
+      <h3>סיכום החוב</h3>
+      <div class="rc" id="receipt"></div>
+    </div>
+    <div class="card" style="background:var(--red);color:#fff">
+      <h3 style="color:#fff">טיפ <button class="link" style="color:#fff" type="button" id="tipNext">עוד אחד</button></h3>
+      <p id="tip" style="margin:0;font-size:18px"></p>
+    </div>
+  </section>
+
+  <!-- רשימה -->
+  <section class="screen" data-view="list" hidden>
+    <input class="search" id="q" type="search" placeholder="חיפוש נבל, חטא או תוכנית" aria-label="חיפוש">
+    <div class="tools">
+      <div class="seg" id="seg" role="group" aria-label="תצוגה" style="flex:1">
+        <button type="button" data-s="open" aria-pressed="true">פתוחות</button>
+        <button type="button" data-s="active" aria-pressed="false">בביצוע</button>
+        <button type="button" data-s="closed" aria-pressed="false">סגורות</button>
+      </div>
+      <select id="sort" aria-label="מיון">
+        <option value="due">לפי מועד</option>
+        <option value="insult">לפי עלבון</option>
+        <option value="new">החדשות קודם</option>
+      </select>
+    </div>
+    <div class="rows" id="list"></div>
+  </section>
+
+  <!-- מחולל -->
+  <section class="screen" data-view="gen" hidden>
+    <div class="gen-out" aria-live="polite"><div><p id="gtext">בוחרים זירה ורמה, ומקבלים נקמה קטנה ובטוחה</p><small id="gsub"></small></div></div>
+    <div class="card">
+      <h3>זירה</h3>
+      <div class="chips" id="gcat"></div>
+      <h3 style="margin-top:14px">רמת קטנוניות</h3>
+      <div class="chips" id="glvl"></div>
+    </div>
+    <button class="btn pri wide" type="button" id="gbtn">תני לי נקמה</button>
+    <div class="btns">
+      <button class="btn navy" type="button" id="guse" disabled>לשמור עם נבל</button>
+      <button class="btn" type="button" id="gcopy" disabled>העתקה</button>
+    </div>
+  </section>
+
+  <!-- הגדרות -->
+  <section class="screen" data-view="settings" hidden>
+    <div class="card set">
+      <div><div class="grow"><b>התקנה על הטלפון</b><small id="installState">פותחים בדפדפן ומוסיפים למסך הבית</small></div><button class="btn" type="button" data-act="install">איך מתקינים</button></div>
+    </div>
+    <div class="card set">
+      <label><span class="grow"><b>תזכורות</b><small id="notifState">התראה כשמגיע מועד ההגשה של נקמה</small></span><input type="checkbox" class="sw" id="notif"></label>
+      <label><span class="grow"><b>צליל קופה</b><small>צלצול קטן כשנקמה נרשמת או נסגרת</small></span><input type="checkbox" class="sw" id="sound"></label>
+      <label><span class="grow"><b>רטט</b><small>רטט קצר בלחיצות חשובות</small></span><input type="checkbox" class="sw" id="vib"></label>
+      <label><span class="grow"><b>אנימציות</b><small>חותמת קטנה על המסך כשנקמה נרשמת או נסגרת</small></span><input type="checkbox" class="sw" id="fun"></label>
+    </div>
+    <div class="card">
+      <h3>גיבוי</h3>
+      <p style="margin:0 0 10px;color:var(--mute);font-size:14px">הנתונים נשמרים רק במכשיר הזה. גיבוי מאפשר להעביר אותם לטלפון אחר.</p>
+      <div class="btns">
+        <button class="btn" type="button" id="bkSave">שמירת קובץ גיבוי</button>
+        <button class="btn" type="button" id="bkCopy">העתקת גיבוי</button>
+        <label class="btn">טעינת גיבוי<input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden></label>
+      </div>
+      <textarea class="notes" id="bkText" style="margin-top:10px" placeholder="או הדביקו כאן טקסט של גיבוי" aria-label="הדבקת גיבוי"></textarea>
+      <button class="btn" type="button" id="bkLoad" style="margin-top:8px">טעינת הטקסט</button>
+    </div>
+    <div class="card set">
+      <div><div class="grow"><b>מחיקת כל הנתונים</b><small>כל הנקמות, הפתוחות והסגורות</small></div><button class="btn" type="button" id="wipe">מחיקה</button></div>
+    </div>
+    <p style="text-align:center;color:var(--mute);font-size:13px;margin:0">חשבון פתוח · גרסה 2.1<br>לנקמות קטנוניות ובלתי מזיקות בלבד.</p>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="ניווט">
+  <button type="button" data-go="home"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>בית</button>
+  <button type="button" data-go="list"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.4"/><circle cx="4" cy="12" r="1.4"/><circle cx="4" cy="18" r="1.4"/></svg>רשימה</button>
+  <button type="button" class="fab" data-act="new" aria-label="נקמה חדשה"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button type="button" data-go="gen"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>מחולל</button>
+  <button type="button" data-go="settings"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>הגדרות</button>
+</nav>
+
+<!-- טופס -->
+<div class="sheet" id="formSheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+    <div class="grab"></div>
+    <div class="sh-head"><h2 id="formTitle">נקמה חדשה</h2><button class="x" type="button" data-close aria-label="סגירה"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <form class="f" id="form" novalidate>
+      <input type="hidden" id="fid">
+      <label class="fl">מי הנבל?<small>כינוי בלבד, בלי שם מלא, טלפון או כתובת</small>
+        <input type="text" id="fwho" maxlength="40" placeholder="למשל: השכן מקומה 3" list="villains" autocomplete="off">
+        <datalist id="villains"></datalist>
+      </label>
+      <label class="fl">מה הוא עשה?
+        <textarea id="fsin" maxlength="200" placeholder="למשל: לקח את החניה שלי. שוב."></textarea>
+      </label>
+      <div class="fl">רמת העלבון
+        <div class="range"><input type="range" id="fins" min="1" max="10" value="5" aria-label="רמת העלבון"><output id="finsOut">5</output></div>
+        <div class="ins" id="finsLbl"></div>
+      </div>
+      <div class="fl">איפה זה קרה?<div class="chips" id="fcat"></div></div>
+      <label class="fl">תוכנית הנקמה
+        <textarea id="fplan" maxlength="240" placeholder="משהו קטן ומעצבן שלא פוגע באף אחד באמת"></textarea>
+      </label>
+      <button class="btn" type="button" id="suggest">הצעה לנקמה</button>
+      <label class="fl">מועד הגשה<small>נקמה מגישים קרה. כמה ימים של המתנה עושים לה טוב.</small>
+        <input type="date" id="fdue">
+      </label>
+      <div class="warn" id="fwarn" hidden></div>
+      <button class="btn pri wide" type="submit" id="fsave">שמירה</button>
+    </form>
+  </div>
+</div>
+
+<!-- פרטים -->
+<div class="sheet" id="detailSheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="dWho">
+    <div class="grab"></div>
+    <div class="sh-head"><h2>פרטי הנקמה</h2><button class="x" type="button" data-close aria-label="סגירה"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="screen" id="detail"></div>
+  </div>
+</div>
+
+<!-- היכרות -->
+<div class="onb" id="onb" hidden>
+  <div class="in">
+    <div class="icon" aria-hidden="true">ח</div>
+    <h1>חשבון פתוח</h1>
+    <p style="margin:0;color:#cfcef6">כל עלבון מקבל שורה בקופה. כל נקמה מקבלת מועד.</p>
+    <ul>
+      <li><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16l-3-2-3 2-2-2-2 2-3-2-3 2z"/></svg><div><b>רושמים</b><span>מי עצבן, מה הוא עשה, וכמה זה כאב</span></div></li>
+      <li><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4"/></svg><div><b>מתכננים</b><span>מחולל של נקמות קטנוניות ובטוחות לגמרי</span></div></li>
+      <li><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><div><b>מקבלים תזכורת</b><span>ומסמנים בוצע, או סולחים. גם זה ניצחון.</span></div></li>
+    </ul>
+    <button class="btn pri wide" type="button" id="onbGo">יאללה, מתחילים</button>
+    <p class="fine">רק נקמות קטנות ובלתי מזיקות. הכל נשמר רק במכשיר שלך.</p>
+  </div>
+</div>
+
+<dialog id="confirm"><div class="dc"><h2 id="cTitle"></h2><p id="cText" style="margin:0"></p>
+  <div class="btns"><button class="btn pri" type="button" id="cYes"></button><button class="btn" type="button" id="cNo">ביטול</button></div></div></dialog>
+
+<dialog id="installDlg"><div class="dc">
+  <h2>התקנה על הטלפון</h2>
+  <div id="installHow"></div>
+  <button class="btn navy" type="button" id="installClose">הבנתי</button>
+</div></dialog>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastT"></span><button type="button" id="toastB" hidden>ביטול</button></div>
+<div class="pop" id="pop" aria-hidden="true"></div>
+
+<script>
+{
+const KEY = 'kochava-revenge-v1';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY = 864e5;
+const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parseYmd = s => { const [y,m,d] = String(s).split('-').map(Number); return new Date(y, m-1, d); };
+const fmtDate = s => { const d = parseYmd(s); const diff = Math.round((d - today()) / DAY);
+  if (diff === 0) return 'היום'; if (diff === 1) return 'מחר'; if (diff === -1) return 'אתמול';
+  return d.toLocaleDateString('he-IL', {day:'numeric', month:'short'}); };
+const fmtTime = t => new Date(t).toLocaleString('he-IL', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+const nis = n => '₪' + n.toFixed(2);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const initial = s => (String(s).trim().replace(/^(ה|ד|ש|ב|ל)(?=\S{3})/, '')[0] || '?');
+
+const CATS = [{id:'work',name:'עבודה'},{id:'family',name:'משפחה'},{id:'neighbors',name:'שכנים'},{id:'friends',name:'חברים'},{id:'super',name:'בסופר'},{id:'chat',name:'וואטסאפ'}];
+const catName = id => (CATS.find(c => c.id === id) || {name:'כללי'}).name;
+const STATUS = {cooking:'מתבשלת', active:'בביצוע', done:'בוצעה', forgiven:'נמחלה'};
+const INSULT = ['', 'מעצבן קצת', 'עקיצה', 'עלבון סטנדרטי', 'פגיעה בכבוד', 'חוצפה', 'חוצפה עם תוספת', 'שערורייה', 'שערורייה ציבורית', 'בגידה ברמת המשמרת', 'דבר כזה לא שוכחים'];
+const LVLS = [{id:1,name:'קטנוני'},{id:2,name:'קטנוני מאוד'},{id:3,name:'קטנוני ברמה אחרת'}];
+const IDEAS = [
+  ['work',1,'להוסיף "כמו שסיכמנו" לכל מייל אליו, גם כשלא סיכמתם כלום'],
+  ['work',2,'להביא עוגה לכל הצוות ולהשאיר לו בדיוק את הפרוסה עם הקצה השרוף'],
+  ['work',3,'לשבח אותו מול כולם על משהו שהוא לא עשה, כדי שיבקשו ממנו לעשות את זה שוב'],
+  ['work',2,'לקבוע לו פגישה של 5 דקות בשם "עדכון קטן" ולא להגיד על מה'],
+  ['work',1,'להנמיך לו את הכיסא בסנטימטר אחד. כל יום. רק סנטימטר'],
+  ['family',1,'לשאול בכל ארוחת שישי "אז מה, עדיין באותה עבודה?"'],
+  ['family',2,'לספר לכולם את הסיפור המביך מהבר מצווה שלו, בגרסה המורחבת'],
+  ['family',3,'להחמיא לסלט של מישהו אחר בדיוק כשהוא מגיש את שלו'],
+  ['family',2,'לברך אותו ליום ההולדת יום אחד מאוחר. כל שנה. בלי הסבר'],
+  ['neighbors',1,'להגיד לו "בוקר טוב" בהתלהבות מוגזמת כל בוקר, עד שזה יהיה מוזר'],
+  ['neighbors',2,'לתלות על לוח המודעות "תודה לשכן שסוף סוף סידר את החניה" ולתת לבניין לנחש'],
+  ['neighbors',3,'לשרוק את המנגינה שהוא שר במקלחת בכל פעם שהוא עובר במדרגות'],
+  ['friends',1,'לענות להודעות שלו רק ב"אהה..."'],
+  ['friends',2,'לתת לו מתנה ספר בשם "איך להיות חבר טוב", עטוף יפה'],
+  ['friends',3,'להודיע בקבוצה שהוא מארח את הערב הבא, לפני שהוא יודע'],
+  ['friends',2,'להחזיר לו את העט ששאלת. בלי המכסה'],
+  ['super',1,'להיכנס לפניו לקופה של "עד 10 מוצרים" עם 11 מוצרים בדיוק'],
+  ['super',2,'להדביק לו מדבקת "מבצע 1+1" על הגב ולראות כמה זמן לוקח לו לשים לב'],
+  ['super',3,'לסדר מחדש את המדף שהוא סידר הרגע, לפי צבעים, ולהגיד "ככה יותר הגיוני"'],
+  ['super',2,'לשאול אותו "יש לך כרטיס מועדון?" בכל פעם שהוא מתחיל משפט'],
+  ['chat',1,'לכתוב לו "חחח" שלושה ימים אחרי ההודעה האחרונה, בלי שום הקשר'],
+  ['chat',2,'לשלוח לו "צריך לדבר" ואחרי שעה "סתם, יש לך מטען לאייפון?"'],
+  ['chat',3,'לענות לכל הודעה שלו בהקלטה של ארבע שניות שבה שומעים רק "אממ"'],
+  ['chat',1,'לסמן לייק על כל הודעה שלו בקבוצה. כל אחת. גם על "אוקיי"']
+];
+const SUFFIX = {1:'', 2:', ולחייך כאילו כלום', 3:', ולחייך כאילו כלום. כל יום. עד שהוא ישאל'};
+const TIPS = ['נקמה זה כמו מבצע. מי שמחכה, מרוויח.','אם הנבל יודע שנקמת בו, זה לא נקמה. זה ויכוח.','אל תכעסי. תפתחי שורה בקופה.','סליחה היא הנקמה הכי מרגיזה שיש. אף אחד לא יודע מה לעשות איתה.','נקמה טובה עולה פחות מקפה ומחזיקה יותר מחודש.','תמיד להשאיר קבלה. אף פעם לא להשאיר ראיות.','כשהתור ארוך, זה הזמן לתכנן.','מי שרושם, זוכר. מי שזוכר, לא חייב לנקום מיד.'];
+const BAD = [/להרביץ|להכות|מכות|לשרוף|הצתה|לפרוץ|סיסמ|לאיים|איום|להרוג|לרצוח|נשק|סכין|לגנוב|לשבור|להרעיל|רעל|לפרסם תמונ|תעודת זהות|ת\.ז|כתובת מגורים|לעקוב אחרי|לחשוף/, /\d[\d\- ]{7,}\d/, /@[\w.-]+\.\w/];
+
+let S = {items:[], sound:true, vib:true, fun:true, notif:false, intro:false, seeded:false, notified:{}};
+let view = 'home', seg = 'open', sortBy = 'due', query = '', lastIdea = null, genText = '', toastTimer = 0, undoFn = null, openId = null, deferredInstall = null;
+
+/* ---------- storage ---------- */
+function load(){
+  try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e) {}
+  if (!Array.isArray(S.items)) S.items = [];
+  if (!S.notified || typeof S.notified !== 'object') S.notified = {};
+  S.items.forEach(i => { if (!Array.isArray(i.log)) i.log = [{t:i.created || Date.now(), e:'נרשמה'}]; });
+  if (!S.seeded) { seed(); S.seeded = true; save(); }
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} syncSW(); setBadge(); }
+function seed(){
+  const d = n => ymd(new Date(today().getTime() + n*DAY)), ts = n => today().getTime() + n*DAY + 9*3600e3;
+  S.items = [
+    {id:uid(), who:'השכן מקומה 3', sin:'לקח את החניה שלי. שוב. ועוד נופף לשלום.', insult:7, cat:'neighbors', plan:'לתלות על לוח המודעות "תודה לשכן שסוף סוף סידר את החניה" ולתת לבניין לנחש', due:d(3), status:'cooking', created:ts(-6), sample:true, log:[{t:ts(-6), e:'נרשמה'}]},
+    {id:uid(), who:'המנהלת של המשמרת', sin:'שמה אותי בקופה 7 ביום שישי בצהריים.', insult:9, cat:'work', plan:'להביא עוגה לכל הצוות ולהשאיר לה בדיוק את הפרוסה עם הקצה השרוף', due:d(0), status:'active', created:ts(-12), sample:true, log:[{t:ts(-12), e:'נרשמה'},{t:ts(-3), e:'יצאה לדרך'}]},
+    {id:uid(), who:'דודה פנינה', sin:'אמרה מול כולם שהשמנתי. בחנוכה.', insult:6, cat:'family', plan:'להחמיא לסלט של בת הדודה בדיוק כשהיא מגישה את שלה', due:d(9), status:'cooking', created:ts(-2), sample:true, log:[{t:ts(-2), e:'נרשמה'}]}
+  ];
+}
+
+/* ---------- feedback ---------- */
+let AC = null;
+function ding(kind){
+  if (S.vib) try { navigator.vibrate && navigator.vibrate(kind === 'forgive' ? [15,40,15] : 25); } catch(e) {}
+  if (!S.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime, notes = kind === 'forgive' ? [660, 880] : [1320, 1760];
+    notes.forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t + i*0.09); g.gain.exponentialRampToValueAtTime(0.22, t + i*0.09 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + i*0.09 + 0.35);
+      o.connect(g).connect(AC.destination); o.start(t + i*0.09); o.stop(t + i*0.09 + 0.4); });
+  } catch(e) {}
+}
+function pop(text){ if (!S.fun) return; const p = $('#pop'); p.innerHTML = `<span>${esc(text)}</span>`; clearTimeout(pop.t); pop.t = setTimeout(() => { p.innerHTML = ''; }, 1200); }
+function toast(text, undo){
+  $('#toastT').textContent = text; undoFn = undo || null; $('#toastB').hidden = !undo; $('#toast').hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('#toast').hidden = true; undoFn = null; }, undo ? 6000 : 3000);
+}
+function ask(title, text, yes){
+  return new Promise(res => {
+    const d = $('#confirm'); $('#cTitle').textContent = title; $('#cText').textContent = text; $('#cYes').textContent = yes;
+    const done = v => { try { d.close(); } catch(e) {} res(v); };
+    $('#cYes').onclick = () => done(true); $('#cNo').onclick = () => done(false); d.oncancel = e => { e.preventDefault(); done(false); };
+    try { d.showModal(); } catch(e) { res(true); }
+  });
+}
+
+/* ---------- logic ---------- */
+const price = it => it.insult * 12.9;
+const temp = it => Math.max(4, Math.round(90 - Math.max(0, (Date.now() - (it.created || Date.now())) / DAY) * 9));
+const tempWord = t => t > 60 ? 'רותחת' : t > 30 ? 'מתקררת' : t > 10 ? 'כמעט מוכנה' : 'קרה ומוכנה';
+const isOpen = i => i.status === 'cooking' || i.status === 'active';
+const isDue = i => isOpen(i) && i.due && parseYmd(i.due) <= today();
+const isBad = (...t) => { const s = t.join(' '); return BAD.some(r => r.test(s)); };
+function addLog(it, e){ (it.log = it.log || []).push({t:Date.now(), e}); }
+
+function barcode(seed){
+  let h = 2166136261; for (const c of String(seed)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  let x = 2, out = '';
+  while (x < 296) { h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; const w = 1 + (h % 3); out += `<rect x="${x}" y="0" width="${w}" height="40"/>`; x += w + 1 + ((h >>> 4) % 3); }
+  return `<svg class="barcode" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true">${out}</svg>`;
+}
+
+function rowHTML(it, quick){
+  const due = it.due && isOpen(it) ? `<span class="pill ${isDue(it) ? 'hot' : ''}">${esc(fmtDate(it.due))}</span>` : '';
+  const st = it.status === 'done' ? '<span class="pill ok">בוצעה</span>' : it.status === 'forgiven' ? '<span class="pill blue">נמחלה</span>' : it.status === 'active' ? '<span class="pill">בביצוע</span>' : '';
+  return `<div style="display:flex;gap:8px;align-items:center">
+    <button class="row" type="button" data-open="${it.id}" style="flex:1">
+      <span class="av ${it.insult >= 8 ? 'hot' : ''}" aria-hidden="true">${esc(initial(it.who))}</span>
+      <span style="display:grid;min-width:0"><span class="t">${esc(it.who)}</span><span class="s">${esc(it.plan || it.sin)}</span></span>
+      <span class="e">${due}${st}<span>${it.insult}/10</span></span>
+    </button>
+    ${quick ? `<button class="qk" type="button" data-a="done" data-id="${it.id}" aria-label="סימון ${esc(it.who)} כבוצעה"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5 9-10"/></svg></button>` : ''}
+  </div>`;
+}
+
+function renderHome(){
+  const h = new Date().getHours();
+  $('#greet').textContent = (h >= 5 && h < 12 ? 'בוקר טוב' : h >= 5 && h < 17 ? 'צהריים טובים' : h >= 5 && h < 22 ? 'ערב טוב' : 'לילה טוב');
+  const open = S.items.filter(isOpen), due = open.filter(isDue).sort((a,b) => a.due.localeCompare(b.due));
+  $('#heroLine').textContent = due.length ? `${due.length === 1 ? 'נקמה אחת מחכה' : due.length + ' נקמות מחכות'} להיום.` : open.length ? 'אין משהו להיום. הנקמות מתקררות יפה.' : 'החשבון נקי. אף אחד לא עצבן אותך? מוזר.';
+  const n = s => S.items.filter(i => i.status === s).length;
+  $('#heroStats').innerHTML = `<div><b>${open.length}</b><span>פתוחות</span></div><div><b>${n('done')}</b><span>בוצעו</span></div><div><b>${n('forgiven')}</b><span>נמחלו</span></div>`;
+  $('#todayCount').textContent = due.length;
+  $('#todayList').innerHTML = due.length ? due.map(i => rowHTML(i, true)).join('') : '<div class="empty" style="padding:10px">אין נקמות להיום</div>';
+  const cook = open.filter(i => !isDue(i)).sort((a,b) => (a.due || '9').localeCompare(b.due || '9')).slice(0,3);
+  $('#cookList').innerHTML = cook.length ? cook.map(i => rowHTML(i)).join('') : `<div class="empty" style="padding:10px">שום דבר לא מתבשל.<br><br><button class="btn pri" type="button" data-act="new">נקמה חדשה</button></div>`;
+  const sub = open.reduce((s,i) => s + price(i), 0), vat = sub * 0.18;
+  $('#receipt').innerHTML = `<div><span>${open.length} עלבונות פתוחים</span><span>${nis(sub)}</span></div><div><span>מע״מ עלבון 18%</span><span>${nis(vat)}</span></div><div class="sum"><span>סה״כ חוב רגשי</span><span>${nis(sub+vat)}</span></div>${barcode(open.map(i => i.id).join('') || 'clean')}`;
+}
+
+function renderList(){
+  const q = query.trim();
+  let a = S.items.filter(i => seg === 'open' ? isOpen(i) : seg === 'active' ? i.status === 'active' : !isOpen(i));
+  if (q) a = a.filter(i => (i.who + ' ' + i.sin + ' ' + (i.plan || '') + ' ' + (i.notes || '')).includes(q));
+  a.sort(seg === 'closed' ? (x,y) => (y.closed||0) - (x.closed||0) : sortBy === 'insult' ? (x,y) => y.insult - x.insult : sortBy === 'new' ? (x,y) => y.created - x.created : (x,y) => (x.due || '9').localeCompare(y.due || '9'));
+  $('#list').innerHTML = a.length ? a.map(i => rowHTML(i, seg !== 'closed')).join('') :
+    q ? '<div class="empty"><span class="disp">אין התאמות</span>נסו מילה אחרת</div>' :
+    seg === 'closed' ? '<div class="empty"><span class="disp">עוד אין חשבונות סגורים</span>נקמה שבוצעה או נמחלה מגיעה לכאן</div>' :
+    '<div class="empty"><span class="disp">החשבון נקי</span><br><button class="btn pri" type="button" data-act="new">נקמה חדשה</button></div>';
+}
+
+function renderDetail(){
+  const it = S.items.find(i => i.id === openId); if (!it) { closeSheet('#detailSheet'); return; }
+  const t = temp(it), open = isOpen(it);
+  $('#detail').innerHTML = `
+    <div class="dt-top"><span class="av ${it.insult >= 8 ? 'hot' : ''}" aria-hidden="true">${esc(initial(it.who))}</span>
+      <div><h2 id="dWho">${esc(it.who)}</h2><div style="color:var(--mute)">${esc(it.sin)}</div></div></div>
+    ${it.plan ? `<div class="plan"><b>התוכנית</b><br>${esc(it.plan)}</div>` : ''}
+    <div class="kv">
+      <div><span>מצב</span><b>${esc(STATUS[it.status])}</b></div>
+      <div><span>מועד הגשה</span><b>${it.due ? esc(fmtDate(it.due)) : 'לא נקבע'}</b></div>
+      <div><span>רמת עלבון</span><b>${it.insult}/10 · ${esc(INSULT[it.insult])}</b></div>
+      <div><span>זירה</span><b>${esc(catName(it.cat))}</b></div>
+      ${open ? `<div style="grid-column:1/-1"><span>טמפרטורת הנקמה</span><b>${t}° · ${tempWord(t)}</b><div class="meter"><i style="width:${t}%"></i></div></div>` : ''}
+    </div>
+    <div class="btns">${open ? `
+      ${it.status === 'cooking' ? `<button class="btn navy" type="button" data-a="start" data-id="${it.id}">יוצאים לדרך</button>` : ''}
+      <button class="btn pri" type="button" data-a="done" data-id="${it.id}">בוצע!</button>
+      <button class="btn" type="button" data-a="forgive" data-id="${it.id}">סלחתי</button>` :
+      `<button class="btn navy" type="button" data-a="reopen" data-id="${it.id}">פתיחה מחדש</button>`}
+    </div>
+    <label class="fl">יומן<small>הערות לעצמך, נשמרות אוטומטית</small><textarea class="notes" id="dNotes" maxlength="1000" placeholder="למשל: הוא שם לב למדבקה אחרי שעתיים">${esc(it.notes || '')}</textarea></label>
+    <div><b>היסטוריה</b><ul class="log" style="margin-top:8px">${(it.log || []).slice().reverse().map(l => `<li><span>${esc(l.e)}</span><time>${esc(fmtTime(l.t))}</time></li>`).join('')}</ul></div>
+    <div class="btns">
+      <button class="btn" type="button" data-a="edit" data-id="${it.id}">עריכה</button>
+      <button class="btn" type="button" data-a="copy" data-id="${it.id}">העתקה</button>
+      <button class="btn" type="button" data-a="del" data-id="${it.id}">מחיקה</button>
+    </div>`;
+  $('#dNotes').addEventListener('input', e => { it.notes = e.target.value; it.sample = false; clearTimeout(renderDetail.t); renderDetail.t = setTimeout(save, 400); });
+}
+
+function renderSettings(){
+  $('#sound').checked = S.sound; $('#vib').checked = S.vib; $('#fun').checked = S.fun;
+  const perm = 'Notification' in window ? Notification.permission : 'unsupported';
+  $('#notif').checked = S.notif && perm === 'granted';
+  $('#notifState').textContent = perm === 'unsupported' ? 'הדפדפן הזה לא תומך בהתראות. אחרי התקנה זה בדרך כלל עובד.' :
+    perm === 'denied' ? 'ההתראות חסומות בהגדרות הדפדפן' : 'התראה כשמגיע מועד ההגשה של נקמה';
+  $('#installState').textContent = standalone() ? 'מותקנת במכשיר הזה' : 'אייקון במסך הבית, מסך מלא ועבודה בלי אינטרנט';
+}
+
+function renderAll(){ renderHome(); renderList(); renderSettings(); if (openId && !$('#detailSheet').hidden) renderDetail(); }
+
+/* ---------- navigation ---------- */
+const VIEWS = {home:'חשבון פתוח', list:'הנקמות שלי', gen:'מחולל הנקמות', settings:'הגדרות'};
+function show(v, fromHash){
+  if (!VIEWS[v]) v = 'home'; view = v;
+  $$('[data-view]').forEach(s => s.hidden = s.dataset.view !== v);
+  $$('nav.tabs [data-go]').forEach(b => b.dataset.go === v ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
+  $('#title').textContent = VIEWS[v];
+  if (!fromHash && location.hash !== '#' + v) { try { history.replaceState(null, '', '#' + v); } catch(e) {} }
+  window.scrollTo(0, 0);
+}
+function openSheet(sel){ const s = $(sel); s.hidden = false; document.body.style.overflow = 'hidden'; setTimeout(() => { const f = s.querySelector('input[type=text],textarea,button'); f && f.focus({preventScroll:true}); }, 60); }
+function closeSheet(sel){ $(sel).hidden = true; if ($$('.sheet').every(s => s.hidden)) document.body.style.overflow = ''; if (sel === '#detailSheet') openId = null; }
+function openDetail(id){ openId = id; renderDetail(); openSheet('#detailSheet'); }
+
+/* ---------- form ---------- */
+const chipsHTML = (name, arr, checked) => arr.map(c => `<label><input type="radio" name="${name}" value="${c.id}" ${String(c.id) === String(checked) ? 'checked' : ''}><span>${esc(c.name)}</span></label>`).join('');
+function fillForm(it){
+  $('#fid').value = it ? it.id : ''; $('#fwho').value = it ? it.who : ''; $('#fsin').value = it ? it.sin : '';
+  $('#fins').value = it ? it.insult : 5; $('#fplan').value = it ? (it.plan || '') : '';
+  $('#fdue').value = it ? (it.due || '') : ymd(new Date(today().getTime() + 3*DAY));
+  $('#fcat').innerHTML = chipsHTML('cat', CATS, it ? it.cat : 'work');
+  $('#fwarn').hidden = true; $('#formTitle').textContent = it ? 'עריכת נקמה' : 'נקמה חדשה'; $('#fsave').textContent = it ? 'שמירה' : 'לקופה!';
+  $('#villains').innerHTML = [...new Set(S.items.map(i => i.who))].map(w => `<option value="${esc(w)}">`).join('');
+  updIns();
+}
+function updIns(){ const v = +$('#fins').value; $('#finsOut').textContent = v; $('#finsLbl').textContent = INSULT[v]; }
+function pickIdea(cat, lvl){
+  let pool = IDEAS.filter(i => (!cat || i[0] === cat) && (!lvl || i[1] === lvl));
+  if (!pool.length) pool = IDEAS.filter(i => !cat || i[0] === cat);
+  if (pool.length > 1 && lastIdea) pool = pool.filter(i => i !== lastIdea);
+  const p = pool[Math.floor(Math.random() * pool.length)]; lastIdea = p;
+  return p[2] + SUFFIX[lvl || p[1]];
+}
+function newRevenge(plan, cat){ closeSheet('#detailSheet'); fillForm(); if (plan) $('#fplan').value = plan; if (cat) { const r = document.querySelector(`input[name=cat][value="${cat}"]`); if (r) r.checked = true; } openSheet('#formSheet'); }
+
+$('#form').addEventListener('submit', e => {
+  e.preventDefault();
+  const who = $('#fwho').value.trim(), sin = $('#fsin').value.trim(), plan = $('#fplan').value.trim(), w = $('#fwarn');
+  if (!who || !sin) { w.textContent = 'חסר משהו: מי הנבל ומה הוא עשה.'; w.hidden = false; return; }
+  if (isBad(who, sin, plan)) { w.textContent = 'וואלה, זה כבר לא נקמה קטנונית, זה תיק. בלי אלימות, בלי איומים ובלי פרטים אישיים כמו טלפון, מייל או כתובת.'; w.hidden = false; return; }
+  const cat = (document.querySelector('input[name=cat]:checked') || {}).value || 'work', id = $('#fid').value;
+  const data = {who, sin, plan, cat, insult:+$('#fins').value, due:$('#fdue').value};
+  if (id) { const it = S.items.find(i => i.id === id); if (it) { Object.assign(it, data, {sample:false}); addLog(it, 'נערכה'); } toast('נשמר'); }
+  else { S.items.push(Object.assign({id:uid(), status:'cooking', created:Date.now(), log:[{t:Date.now(), e:'נרשמה'}]}, data)); ding(); pop('נרשם!'); }
+  save(); closeSheet('#formSheet'); renderAll();
+  if (!id && view !== 'home' && view !== 'list') show('home');
+  maybeAskNotif();
+});
+$('#fins').addEventListener('input', updIns);
+$('#suggest').addEventListener('click', () => {
+  const cat = (document.querySelector('input[name=cat]:checked') || {}).value, v = +$('#fins').value;
+  $('#fplan').value = pickIdea(cat, v >= 8 ? 3 : v >= 4 ? 2 : 1);
+});
+
+/* ---------- actions ---------- */
+document.addEventListener('click', async e => {
+  const t = e.target;
+  if (t.closest('[data-close]')) { closeSheet('#' + t.closest('.sheet').id); return; }
+  if (t.classList && t.classList.contains('sheet')) { closeSheet('#' + t.id); return; }
+  const go = t.closest('[data-go]'); if (go) { closeSheet('#detailSheet'); show(go.dataset.go); return; }
+  const act = t.closest('[data-act]');
+  if (act) { if (act.dataset.act === 'new') newRevenge(); if (act.dataset.act === 'install') install(); return; }
+  const op = t.closest('[data-open]'); if (op) { openDetail(op.dataset.open); return; }
+  const b = t.closest('[data-a]'); if (!b) return;
+  const it = S.items.find(i => i.id === b.dataset.id); if (!it) return;
+  const a = b.dataset.a;
+  if (a === 'start') { it.status = 'active'; addLog(it, 'יצאה לדרך'); save(); renderAll(); ding(); toast('יוצאים לדרך. בשקט, בחיוך.'); }
+  else if (a === 'done') {
+    if (!await ask('לסגור את החשבון?', `הנקמה ב${it.who} בוצעה?`, 'בוצע')) return;
+    it.status = 'done'; it.closed = Date.now(); it.sample = false; addLog(it, 'בוצעה'); save(); renderAll(); ding(); pop('שולם!');
+  }
+  else if (a === 'forgive') { it.status = 'forgiven'; it.closed = Date.now(); it.sample = false; addLog(it, 'נמחלה'); save(); renderAll(); ding('forgive'); pop('נמחל!'); toast(`סלחת ל${it.who}. הנחה של 100%.`); }
+  else if (a === 'reopen') { it.status = 'cooking'; delete it.closed; addLog(it, 'נפתחה מחדש'); save(); renderAll(); toast('החשבון נפתח מחדש'); }
+  else if (a === 'edit') { closeSheet('#detailSheet'); fillForm(it); openSheet('#formSheet'); }
+  else if (a === 'copy') copy(`${it.who}: ${it.sin}${it.plan ? '\nהתוכנית: ' + it.plan : ''}${it.due ? '\nמועד: ' + fmtDate(it.due) : ''}`, 'הועתק');
+  else if (a === 'del') {
+    const idx = S.items.indexOf(it); S.items.splice(idx, 1); closeSheet('#detailSheet'); save(); renderAll();
+    toast('הנקמה נמחקה', () => { S.items.splice(idx, 0, it); save(); renderAll(); toast('חזרה'); });
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') ['#formSheet','#detailSheet'].forEach(s => { if (!$(s).hidden) closeSheet(s); }); });
+$('#toastB').addEventListener('click', () => { const f = undoFn; $('#toast').hidden = true; undoFn = null; if (f) f(); });
+$('#q').addEventListener('input', e => { query = e.target.value; renderList(); });
+$('#topSearch').addEventListener('click', () => { show('list'); $('#q').focus(); });
+$('#seg').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (!b) return; seg = b.dataset.s; $$('#seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#sort').hidden = seg === 'closed'; renderList(); });
+$('#sort').addEventListener('change', e => { sortBy = e.target.value; renderList(); });
+async function copy(text, ok){ try { await navigator.clipboard.writeText(text); toast(ok); } catch(e) { toast('ההעתקה לא עבדה כאן'); } }
+
+/* ---------- generator ---------- */
+$('#gcat').innerHTML = chipsHTML('gcat', [{id:'', name:'הפתיעי אותי'}, ...CATS], '');
+$('#glvl').innerHTML = chipsHTML('glvl', LVLS, 2);
+$('#gbtn').addEventListener('click', () => {
+  const cat = (document.querySelector('input[name=gcat]:checked') || {}).value || '';
+  const lvl = +((document.querySelector('input[name=glvl]:checked') || {}).value || 2);
+  genText = pickIdea(cat, lvl); $('#gtext').textContent = genText;
+  $('#gsub').textContent = (cat ? catName(cat) + ' · ' : '') + LVLS.find(l => l.id === lvl).name;
+  $('#guse').disabled = false; $('#gcopy').disabled = false; ding();
+});
+$('#guse').addEventListener('click', () => { if (genText) newRevenge(genText, (document.querySelector('input[name=gcat]:checked') || {}).value); });
+$('#gcopy').addEventListener('click', () => copy(genText, 'הועתק'));
+
+/* ---------- settings & backup ---------- */
+$('#sound').addEventListener('change', e => { S.sound = e.target.checked; save(); if (S.sound) ding(); });
+$('#vib').addEventListener('change', e => { S.vib = e.target.checked; save(); });
+$('#fun').addEventListener('change', e => { S.fun = e.target.checked; save(); pop('יופי!'); });
+$('#notif').addEventListener('change', async e => {
+  if (!e.target.checked) { S.notif = false; save(); renderSettings(); return; }
+  if (!('Notification' in window)) { e.target.checked = false; toast('הדפדפן הזה לא תומך בהתראות'); return; }
+  let p = Notification.permission;
+  try { if (p === 'default') p = await Notification.requestPermission(); } catch(err) { p = 'denied'; }
+  S.notif = p === 'granted'; save(); renderSettings();
+  if (S.notif) { regPeriodic(); toast('אתן לך לדעת כשנקמה מוכנה להגשה'); checkDue(true); } else toast('לא קיבלתי הרשאה להתראות');
+});
+function maybeAskNotif(){ if (!S.notif && !S.askedNotif && 'Notification' in window && Notification.permission === 'default' && standalone()) { S.askedNotif = true; save(); toast('אפשר להפעיל תזכורות במסך ההגדרות'); } }
+function importData(txt){
+  try {
+    const d = JSON.parse(txt), items = Array.isArray(d) ? d : d.items; if (!Array.isArray(items)) throw 0;
+    S.items = items.filter(i => i && i.who && i.sin).map(i => ({
+      id:String(i.id || uid()), who:String(i.who).slice(0,40), sin:String(i.sin).slice(0,200), plan:String(i.plan || '').slice(0,240), notes:String(i.notes || '').slice(0,1000),
+      cat:CATS.some(c => c.id === i.cat) ? i.cat : 'work', insult:Math.min(10, Math.max(1, Math.round(+i.insult) || 5)),
+      due:/^\d{4}-\d{2}-\d{2}$/.test(i.due) ? i.due : '', status:STATUS[i.status] ? i.status : 'cooking',
+      created:+i.created || Date.now(), closed:+i.closed || undefined,
+      log:Array.isArray(i.log) ? i.log.filter(l => l && l.e).map(l => ({t:+l.t || Date.now(), e:String(l.e).slice(0,40)})) : [{t:Date.now(), e:'יובאה מגיבוי'}]
+    }));
+    save(); renderAll(); toast(`נטענו ${S.items.length} נקמות`);
+  } catch(e) { toast('הגיבוי הזה לא נראה תקין'); }
+}
+const backupText = () => JSON.stringify({app:'kochava-revenge', v:2, items:S.items});
+$('#bkCopy').addEventListener('click', () => copy(backupText(), 'הגיבוי הועתק'));
+let DL = null;
+try { if (window.claude && window.claude.use) window.claude.use('downloads').then(x => { DL = x; }).catch(() => {}); } catch(e) {}
+const framed = (() => { try { return window.self !== window.top; } catch(e) { return true; } })();
+$('#bkSave').addEventListener('click', () => {
+  const name = `nekamot-${ymd(new Date())}.json`;
+  if (DL) { DL.save({filename:name, data:backupText()}).then(() => toast('קובץ הגיבוי נשמר')).catch(() => toast('הקובץ לא נשמר')); return; }
+  if (framed) { copy(backupText(), 'כאן אי אפשר לשמור קובץ, אז העתקתי את הגיבוי'); return; }
+  try {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([backupText()], {type:'application/json'}));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('קובץ הגיבוי נשמר');
+  } catch(e) { copy(backupText(), 'אי אפשר לשמור קובץ כאן, אז העתקתי את הגיבוי'); }
+});
+$('#bkLoad').addEventListener('click', async () => { const t = $('#bkText').value.trim(); if (!t) { toast('קודם מדביקים גיבוי'); return; } if (await ask('לטעון גיבוי?', 'הגיבוי יחליף את כל הנקמות שבמכשיר הזה.', 'להחליף')) importData(t); });
+$('#bkFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = async () => { if (await ask('לטעון גיבוי?', 'הקובץ יחליף את כל הנקמות שבמכשיר הזה.', 'להחליף')) importData(String(r.result)); }; r.readAsText(f); e.target.value = ''; });
+$('#wipe').addEventListener('click', async () => { if (!await ask('למחוק הכל?', 'כל הנקמות יימחקו מהמכשיר הזה, ואין דרך להחזיר אותן בלי גיבוי.', 'למחוק הכל')) return; S.items = []; S.notified = {}; save(); renderAll(); toast('הכל נמחק. דף חדש.'); });
+
+/* ---------- PWA: install, offline, reminders, badge ---------- */
+const standalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch(e) { return false; } };
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let SWR = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (!S.hideInstall) $('#installBanner').hidden = false; });
+window.addEventListener('appinstalled', () => { deferredInstall = null; $('#installBanner').hidden = true; toast('האפליקציה הותקנה'); renderSettings(); });
+async function install(){
+  if (standalone()) { toast('האפליקציה כבר מותקנת'); return; }
+  if (deferredInstall) { deferredInstall.prompt(); try { await deferredInstall.userChoice; } catch(e) {} deferredInstall = null; $('#installBanner').hidden = true; return; }
+  $('#installHow').innerHTML = isIOS
+    ? '<ol><li>פותחים את האפליקציה בספארי</li><li>לוחצים על כפתור השיתוף בתחתית המסך</li><li>בוחרים "הוספה למסך הבית"</li></ol>'
+    : '<ol><li>פותחים את האפליקציה בכרום</li><li>לוחצים על שלוש הנקודות למעלה</li><li>בוחרים "התקנת אפליקציה" או "הוספה למסך הבית"</li></ol>';
+  if (!SWR) $('#installHow').insertAdjacentHTML('beforeend', '<p style="color:var(--mute);font-size:14px;margin:10px 0 0">כאן זו תצוגה מקדימה. כדי להתקין צריך לפתוח את הגרסה המלאה מהכתובת שבה היא מאוחסנת.</p>');
+  try { $('#installDlg').showModal(); } catch(e) {}
+}
+$('#installClose').addEventListener('click', () => $('#installDlg').close());
+
+function setBadge(){ try { const n = S.items.filter(isDue).length; if (navigator.setAppBadge) n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch(e) {} }
+async function syncSW(){
+  try { if (!('caches' in window)) return; const c = await caches.open('nekamot-data');
+    await c.put('due.json', new Response(JSON.stringify({notif:S.notif, items:S.items.filter(isOpen).filter(i => i.due).map(i => ({id:i.id, who:i.who, plan:i.plan, due:i.due}))}), {headers:{'Content-Type':'application/json'}}));
+  } catch(e) {}
+}
+async function regPeriodic(){ try { if (SWR && SWR.periodicSync) await SWR.periodicSync.register('due-check', {minInterval: 6*3600e3}); } catch(e) {} }
+async function checkDue(force){
+  if (!S.notif || !('Notification' in window) || Notification.permission !== 'granted') return;
+  const day = ymd(new Date());
+  for (const it of S.items.filter(isDue)) {
+    if (S.notified[it.id] === day && !force) continue;
+    S.notified[it.id] = day;
+    const title = `הגיע הזמן: ${it.who}`, opts = {body: it.plan || it.sin, icon:'icon-192.png', badge:'icon-192.png', tag:'nk-' + it.id, data:{id:it.id}, dir:'rtl', lang:'he'};
+    try { if (SWR) await SWR.showNotification(title, opts); else new Notification(title, opts); } catch(e) {}
+  }
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {}
+}
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  navigator.serviceWorker.register('sw.js').then(r => { SWR = r; if (S.notif) regPeriodic(); syncSW(); }).catch(() => {});
+  navigator.serviceWorker.addEventListener && navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.open) { load(); renderAll(); openDetail(e.data.open); } });
+}
+
+/* ---------- start ---------- */
+let tipI = Math.floor(Math.random() * TIPS.length);
+const setTip = () => { $('#tip').textContent = TIPS[tipI % TIPS.length]; };
+$('#tipNext').addEventListener('click', () => { tipI++; setTip(); });
+$('#onbGo').addEventListener('click', () => { S.intro = true; save(); $('#onb').hidden = true; });
+window.addEventListener('hashchange', () => show(location.hash.slice(1), true));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderAll(); checkDue(); } });
+
+load(); setTip(); fillForm(); renderAll(); setBadge();
+const h0 = location.hash.slice(1), qs = new URLSearchParams(location.search);
+show(qs.get('view') || h0 || 'home', true);
+if (qs.get('open')) openDetail(qs.get('open'));
+if (qs.get('new')) newRevenge();
+if (!S.intro) $('#onb').hidden = false;
+checkDue();
+}
+</script>
+</body>
+</html>

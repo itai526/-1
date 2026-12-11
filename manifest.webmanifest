@@ -1,0 +1,23 @@
+{
+  "name": "חשבון פתוח",
+  "short_name": "חשבון פתוח",
+  "description": "ניהול נקמות קטנוניות ובלתי מזיקות",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14137a",
+  "theme_color": "#14137a",
+  "categories": ["lifestyle", "entertainment"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "נקמה חדשה", "url": "./?new=1", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
+    {"name": "מחולל הנקמות", "url": "./?view=gen", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]}
+  ]
+}
