@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>חשבון פתוח</title>
-<meta name="claude:search" content="חשבון פתוח היא אפליקציה בעברית לניהול נקמות קטנוניות ובלתי מזיקות, שאפשר להתקין על הטלפון. רושמים מי עצבן ומה עשה, מקבלים רעיונות לנקמות בלתי מזיקות, קובעים מועד, מקבלים תזכורת ומסמנים בוצע או סלחתי. מסך בית, רשימה, מחולל נקמות והגדרות, בכחול ואדום עם קבלה וברקוד. גם: grudge tracker, revenge planner, PWA.">
-<meta name="theme-color" content="#14137a">
+<meta name="claude:search" content="חשבון פתוח היא אפליקציה בעברית לניהול נקמות קטנוניות ובלתי מזיקות, שאפשר להתקין על הטלפון. רושמים מי עצבן ומה עשה, מקבלים רעיונות לנקמות בלתי מזיקות, קובעים מועד, מקבלים תזכורת ומסמנים בוצע או סלחתי. מסך בית, רשימה, מחולל נקמות והגדרות. גם: grudge tracker, revenge planner, PWA.">
+<meta name="theme-color" content="#133b3a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,10 +18,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---navy:#14137a;--red:#e2353b;
---bg:light-dark(#f1f0f8,#0a0a26);--card:light-dark(#ffffff,#17164a);--ink:light-dark(#121040,#f3f2ff);
---mute:light-dark(#5d5c88,#aeacd8);--line:light-dark(#e0dff0,#2e2d6e);--chip:light-dark(#ecebf8,#24235f);
---brand:light-dark(#14137a,#a9a7ff);--blue:light-dark(#1d4fd8,#8fb0ff);--ok:light-dark(#18794a,#6fdc9c);
+--navy:#133b3a;--red:#c2410c;
+--bg:light-dark(#f1f4f2,#081a1a);--card:light-dark(#ffffff,#112b2b);--ink:light-dark(#0f2626,#eef6f4);
+--mute:light-dark(#56706c,#a8c4bf);--line:light-dark(#dbe5e2,#264746);--chip:light-dark(#e7efec,#1d3b3a);
+--brand:light-dark(#133b3a,#8fd8cc);--blue:light-dark(#1d4fd8,#8fb0ff);--ok:light-dark(#18794a,#6fdc9c);
 --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -46,25 +46,25 @@ nav.tabs{position:fixed;inset:auto 0 0 0;z-index:20;background:var(--card);borde
 nav.tabs button{background:none;border:0;min-height:54px;color:var(--mute);font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px}
 nav.tabs button[aria-current=page]{color:var(--brand);font-weight:700}
 nav.tabs button[aria-current=page] svg{stroke-width:2.5}
-nav.tabs .fab{width:62px;height:62px;min-height:0;border-radius:20px;background:var(--red);color:#fff;margin:-26px auto 0;box-shadow:0 8px 20px #e2353b66;justify-self:center}
+nav.tabs .fab{width:62px;height:62px;min-height:0;border-radius:20px;background:var(--red);color:#fff;margin:-26px auto 0;box-shadow:0 8px 20px #c2410c66;justify-self:center}
 nav.tabs .fab svg{width:30px;height:30px}
 @media(min-width:900px){nav.tabs{max-width:560px;margin:auto;border-radius:22px 22px 0 0;border:1px solid var(--line);border-bottom:0}}
 
-.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 2px 10px #14136012}
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 2px 10px #12302f12}
 .card h3{font-size:20px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .card h3 a,.link{font-family:Rubik;font-size:14px;color:var(--brand);background:none;border:0;padding:6px 0;min-height:36px}
 .hero{background:var(--navy);color:#fff;border-radius:22px;padding:20px;position:relative;overflow:hidden}
 .hero h2{font-size:clamp(28px,7vw,40px)}
-.hero p{margin:6px 0 0;color:#cfcef6}
+.hero p{margin:6px 0 0;color:#cfe6e1}
 .hero .stripes{position:absolute;inset:auto -10px -6px auto;width:150px;height:60px;opacity:.18;background:repeating-linear-gradient(90deg,#fff 0 3px,transparent 3px 6px,#fff 6px 7px,transparent 7px 11px,#fff 11px 15px,transparent 15px 18px)}
 .hero .big{display:flex;gap:18px;margin-top:16px;flex-wrap:wrap}
 .hero .big div{background:#ffffff14;border-radius:14px;padding:8px 14px}
 .hero .big b{font-family:"Secular One";font-size:30px;display:block;line-height:1.1}
-.hero .big span{font-size:13px;color:#cfcef6}
+.hero .big span{font-size:13px;color:#cfe6e1}
 
 /* rows */
 .rows{display:grid;gap:10px}
-.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px 14px;border:0;text-align:start;width:100%;box-shadow:0 2px 10px #14136010}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px 14px;border:0;text-align:start;width:100%;box-shadow:0 2px 10px #12302f10}
 .card .row{box-shadow:none;background:var(--chip);}
 .av{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-family:"Secular One";font-size:20px;color:#fff;background:var(--navy)}
 .av.hot{background:var(--red)}
@@ -91,7 +91,7 @@ nav.tabs .fab svg{width:30px;height:30px}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--chip);border-radius:14px;padding:4px;gap:4px}
 .seg button{border:0;background:none;min-height:40px;border-radius:10px;font-size:14px}
 .seg button[aria-pressed=true]{background:var(--card);font-weight:700;box-shadow:0 1px 4px #0002}
-.search{width:100%;min-height:46px;border-radius:14px;border:0;background:var(--card);padding:10px 14px;font-size:16px;box-shadow:0 2px 10px #14136010}
+.search{width:100%;min-height:46px;border-radius:14px;border:0;background:var(--card);padding:10px 14px;font-size:16px;box-shadow:0 2px 10px #12302f10}
 .tools{display:flex;gap:8px;align-items:center}
 .tools select{min-height:46px;border-radius:14px;border:0;background:var(--card);padding:0 12px;font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -102,7 +102,7 @@ nav.tabs .fab svg{width:30px;height:30px}
 .chips input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
 
 /* sheets */
-.sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:#0a0a26aa}
+.sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:#081a1aaa}
 .sheet .panel{background:var(--bg);width:100%;max-width:640px;max-height:94dvh;overflow:auto;border-radius:24px 24px 0 0;padding:8px 16px calc(20px + var(--sab));animation:up .22s ease}
 @keyframes up{from{transform:translateY(40px);opacity:.5}}
 @media(min-width:700px){.sheet{align-items:center}.sheet .panel{border-radius:24px;max-height:88dvh}}
@@ -119,7 +119,7 @@ form.f{display:grid;gap:14px}
 .range input{flex:1;accent-color:var(--red);height:34px}
 .range output{font-family:"Secular One";font-size:28px;width:2.2ch;text-align:center}
 .ins{color:var(--red);font-weight:700;min-height:1.5em}
-.warn{background:light-dark(#ffe6e6,#4a1020);border:2px solid var(--red);border-radius:14px;padding:10px 12px}
+.warn{background:light-dark(#ffeadf,#4a1f0c);border:2px solid var(--red);border-radius:14px;padding:10px 12px}
 
 /* detail */
 .dt-top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
@@ -137,18 +137,16 @@ form.f{display:grid;gap:14px}
 .log li::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--brand)}
 .log time{color:var(--mute);font-size:12px}
 
-/* receipt widget */
-.rc{background:light-dark(#fffdf6,#1c1b52);border-radius:14px 14px 0 0;padding:14px 16px 22px;position:relative;font-variant-numeric:tabular-nums}
-.rc::after{content:"";position:absolute;inset:auto 0 -11px 0;height:12px;background:linear-gradient(135deg,light-dark(#fffdf6,#1c1b52) 50%,transparent 50%) 0 0/12px 12px repeat-x,linear-gradient(225deg,light-dark(#fffdf6,#1c1b52) 50%,transparent 50%) 0 0/12px 12px repeat-x}
-.rc div{display:flex;justify-content:space-between;padding:2px 0;font-size:15px}
-.rc .sum{font-family:"Secular One";font-size:22px;border-top:2px dashed var(--mute);margin-top:6px;padding-top:8px}
-.barcode{height:40px;width:100%;margin-top:10px;display:block}
-.barcode rect{fill:var(--ink)}
+/* ledger widget */
+.rc{background:var(--chip);border-radius:14px;padding:12px 16px;font-variant-numeric:tabular-nums}
+.rc div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:15px;border-bottom:1px solid var(--line)}
+.rc div:last-child{border-bottom:0}
+.rc .sum{font-family:"Secular One";font-size:22px}
 
 /* generator */
 .gen-out{min-height:170px;display:grid;place-items:center;text-align:center;padding:20px;border-radius:18px;background:var(--navy);color:#fff}
 .gen-out p{font-family:"Secular One";font-size:clamp(22px,5.4vw,30px);margin:0;line-height:1.3}
-.gen-out small{display:block;color:#cfcef6;margin-top:8px}
+.gen-out small{display:block;color:#cfe6e1;margin-top:8px}
 
 /* settings */
 .set{display:grid;gap:0;padding:4px 16px}
@@ -180,11 +178,11 @@ form.f{display:grid;gap:14px}
 .onb ul{list-style:none;padding:0;margin:0;display:grid;gap:10px;text-align:start}
 .onb li{display:flex;gap:12px;align-items:center;background:#ffffff14;border-radius:14px;padding:10px 14px}
 .onb li b{display:block}
-.onb li span{font-size:14px;color:#cfcef6}
-.onb .fine{font-size:13px;color:#cfcef6}
+.onb li span{font-size:14px;color:#cfe6e1}
+.onb .fine{font-size:13px;color:#cfe6e1}
 
 dialog{border:0;border-radius:22px;padding:0;max-width:min(440px,92vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0007}
-dialog::backdrop{background:#0a0a26cc}
+dialog::backdrop{background:#081a1acc}
 dialog .dc{padding:22px;display:grid;gap:12px}
 dialog h2{font-size:24px}
 dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
@@ -220,7 +218,7 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
       <div class="rows" id="cookList"></div>
     </div>
     <div class="card">
-      <h3>סיכום החוב</h3>
+      <h3>מצב החשבון</h3>
       <div class="rc" id="receipt"></div>
     </div>
     <div class="card" style="background:var(--red);color:#fff">
@@ -270,7 +268,7 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
     </div>
     <div class="card set">
       <label><span class="grow"><b>תזכורות</b><small id="notifState">התראה כשמגיע מועד ההגשה של נקמה</small></span><input type="checkbox" class="sw" id="notif"></label>
-      <label><span class="grow"><b>צליל קופה</b><small>צלצול קטן כשנקמה נרשמת או נסגרת</small></span><input type="checkbox" class="sw" id="sound"></label>
+      <label><span class="grow"><b>צליל</b><small>צלצול קטן כשנקמה נרשמת או נסגרת</small></span><input type="checkbox" class="sw" id="sound"></label>
       <label><span class="grow"><b>רטט</b><small>רטט קצר בלחיצות חשובות</small></span><input type="checkbox" class="sw" id="vib"></label>
       <label><span class="grow"><b>אנימציות</b><small>חותמת קטנה על המסך כשנקמה נרשמת או נסגרת</small></span><input type="checkbox" class="sw" id="fun"></label>
     </div>
@@ -288,7 +286,7 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
     <div class="card set">
       <div><div class="grow"><b>מחיקת כל הנתונים</b><small>כל הנקמות, הפתוחות והסגורות</small></div><button class="btn" type="button" id="wipe">מחיקה</button></div>
     </div>
-    <p style="text-align:center;color:var(--mute);font-size:13px;margin:0">חשבון פתוח · גרסה 2.1<br>לנקמות קטנוניות ובלתי מזיקות בלבד.</p>
+    <p style="text-align:center;color:var(--mute);font-size:13px;margin:0">חשבון פתוח · גרסה 2.2<br>לנקמות קטנוניות ובלתי מזיקות בלבד.</p>
   </section>
 </main>
 
@@ -346,9 +344,9 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
   <div class="in">
     <div class="icon" aria-hidden="true">ח</div>
     <h1>חשבון פתוח</h1>
-    <p style="margin:0;color:#cfcef6">כל עלבון מקבל שורה בקופה. כל נקמה מקבלת מועד.</p>
+    <p style="margin:0;color:#cfe6e1">כל עלבון מקבל שורה בחשבון. כל נקמה מקבלת מועד.</p>
     <ul>
-      <li><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16l-3-2-3 2-2-2-2 2-3-2-3 2z"/></svg><div><b>רושמים</b><span>מי עצבן, מה הוא עשה, וכמה זה כאב</span></div></li>
+      <li><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 19h4"/></svg><div><b>רושמים</b><span>מי עצבן, מה הוא עשה, וכמה זה כאב</span></div></li>
       <li><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4"/></svg><div><b>מתכננים</b><span>מחולל של נקמות קטנוניות ובטוחות לגמרי</span></div></li>
       <li><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><div><b>מקבלים תזכורת</b><span>ומסמנים בוצע, או סולחים. גם זה ניצחון.</span></div></li>
     </ul>
@@ -371,7 +369,7 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
 
 <script>
 {
-const KEY = 'kochava-revenge-v1';
+const KEY = 'heshbon-patuah-v1', OLD_KEY = 'kochava-revenge-v1';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -383,14 +381,13 @@ const fmtDate = s => { const d = parseYmd(s); const diff = Math.round((d - today
   if (diff === 0) return 'היום'; if (diff === 1) return 'מחר'; if (diff === -1) return 'אתמול';
   return d.toLocaleDateString('he-IL', {day:'numeric', month:'short'}); };
 const fmtTime = t => new Date(t).toLocaleString('he-IL', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
-const nis = n => '₪' + n.toFixed(2);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 const initial = s => (String(s).trim().replace(/^(ה|ד|ש|ב|ל)(?=\S{3})/, '')[0] || '?');
 
-const CATS = [{id:'work',name:'עבודה'},{id:'family',name:'משפחה'},{id:'neighbors',name:'שכנים'},{id:'friends',name:'חברים'},{id:'super',name:'בסופר'},{id:'chat',name:'וואטסאפ'}];
+const CATS = [{id:'work',name:'עבודה'},{id:'family',name:'משפחה'},{id:'neighbors',name:'שכנים'},{id:'friends',name:'חברים'},{id:'super',name:'בדרך'},{id:'chat',name:'וואטסאפ'}];
 const catName = id => (CATS.find(c => c.id === id) || {name:'כללי'}).name;
 const STATUS = {cooking:'מתבשלת', active:'בביצוע', done:'בוצעה', forgiven:'נמחלה'};
-const INSULT = ['', 'מעצבן קצת', 'עקיצה', 'עלבון סטנדרטי', 'פגיעה בכבוד', 'חוצפה', 'חוצפה עם תוספת', 'שערורייה', 'שערורייה ציבורית', 'בגידה ברמת המשמרת', 'דבר כזה לא שוכחים'];
+const INSULT = ['', 'מעצבן קצת', 'עקיצה', 'עלבון סטנדרטי', 'פגיעה בכבוד', 'חוצפה', 'חוצפה עם תוספת', 'שערורייה', 'שערורייה ציבורית', 'בגידה ברמה אישית', 'דבר כזה לא שוכחים'];
 const LVLS = [{id:1,name:'קטנוני'},{id:2,name:'קטנוני מאוד'},{id:3,name:'קטנוני ברמה אחרת'}];
 const IDEAS = [
   ['work',1,'להוסיף "כמו שסיכמנו" לכל מייל אליו, גם כשלא סיכמתם כלום'],
@@ -409,17 +406,17 @@ const IDEAS = [
   ['friends',2,'לתת לו מתנה ספר בשם "איך להיות חבר טוב", עטוף יפה'],
   ['friends',3,'להודיע בקבוצה שהוא מארח את הערב הבא, לפני שהוא יודע'],
   ['friends',2,'להחזיר לו את העט ששאלת. בלי המכסה'],
-  ['super',1,'להיכנס לפניו לקופה של "עד 10 מוצרים" עם 11 מוצרים בדיוק'],
-  ['super',2,'להדביק לו מדבקת "מבצע 1+1" על הגב ולראות כמה זמן לוקח לו לשים לב'],
-  ['super',3,'לסדר מחדש את המדף שהוא סידר הרגע, לפי צבעים, ולהגיד "ככה יותר הגיוני"'],
-  ['super',2,'לשאול אותו "יש לך כרטיס מועדון?" בכל פעם שהוא מתחיל משפט'],
+  ['super',1,'לאותת לו בחיוך כשהוא מחפש חניה, ואז פשוט להמשיך לנסוע'],
+  ['super',2,'לעמוד אחריו בתור לקפה ולהזמין בדיוק מה שהוא הזמין, בקול רם'],
+  ['super',3,'להגיד לו "בהצלחה!" בחום מוגזם בכל פעם שהוא יוצא מהבית, בלי להסביר למה'],
+  ['super',2,'לשלוח לו "שים לב, יש פקק" בכל פעם שהוא אומר שהוא יוצא, גם כשאין'],
   ['chat',1,'לכתוב לו "חחח" שלושה ימים אחרי ההודעה האחרונה, בלי שום הקשר'],
   ['chat',2,'לשלוח לו "צריך לדבר" ואחרי שעה "סתם, יש לך מטען לאייפון?"'],
   ['chat',3,'לענות לכל הודעה שלו בהקלטה של ארבע שניות שבה שומעים רק "אממ"'],
   ['chat',1,'לסמן לייק על כל הודעה שלו בקבוצה. כל אחת. גם על "אוקיי"']
 ];
 const SUFFIX = {1:'', 2:', ולחייך כאילו כלום', 3:', ולחייך כאילו כלום. כל יום. עד שהוא ישאל'};
-const TIPS = ['נקמה זה כמו מבצע. מי שמחכה, מרוויח.','אם הנבל יודע שנקמת בו, זה לא נקמה. זה ויכוח.','אל תכעסי. תפתחי שורה בקופה.','סליחה היא הנקמה הכי מרגיזה שיש. אף אחד לא יודע מה לעשות איתה.','נקמה טובה עולה פחות מקפה ומחזיקה יותר מחודש.','תמיד להשאיר קבלה. אף פעם לא להשאיר ראיות.','כשהתור ארוך, זה הזמן לתכנן.','מי שרושם, זוכר. מי שזוכר, לא חייב לנקום מיד.'];
+const TIPS = ['נקמה טובה מתבשלת לאט. מי שמחכה, מרוויח.','אם הנבל יודע שנקמת בו, זה לא נקמה. זה ויכוח.','לא כועסים. פותחים שורה בחשבון.','סליחה היא הנקמה הכי מרגיזה שיש. אף אחד לא יודע מה לעשות איתה.','נקמה טובה עולה פחות מקפה ומחזיקה יותר מחודש.','תמיד לרשום. אף פעם לא להשאיר ראיות.','כשתקועים בפקק, זה הזמן לתכנן.','מי שרושם, זוכר. מי שזוכר, לא חייב לנקום מיד.'];
 const BAD = [/להרביץ|להכות|מכות|לשרוף|הצתה|לפרוץ|סיסמ|לאיים|איום|להרוג|לרצוח|נשק|סכין|לגנוב|לשבור|להרעיל|רעל|לפרסם תמונ|תעודת זהות|ת\.ז|כתובת מגורים|לעקוב אחרי|לחשוף/, /\d[\d\- ]{7,}\d/, /@[\w.-]+\.\w/];
 
 let S = {items:[], sound:true, vib:true, fun:true, notif:false, intro:false, seeded:false, notified:{}};
@@ -427,10 +424,13 @@ let view = 'home', seg = 'open', sortBy = 'due', query = '', lastIdea = null, ge
 
 /* ---------- storage ---------- */
 function load(){
+  try { if (!localStorage.getItem(KEY) && localStorage.getItem(OLD_KEY)) { localStorage.setItem(KEY, localStorage.getItem(OLD_KEY)); localStorage.removeItem(OLD_KEY); } } catch(e) {}
   try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e) {}
   if (!Array.isArray(S.items)) S.items = [];
   if (!S.notified || typeof S.notified !== 'object') S.notified = {};
-  S.items.forEach(i => { if (!Array.isArray(i.log)) i.log = [{t:i.created || Date.now(), e:'נרשמה'}]; });
+  let fixed = false;
+  S.items.forEach(i => { if (!Array.isArray(i.log)) i.log = [{t:i.created || Date.now(), e:'נרשמה'}]; if (i.sample && /קופה/.test(i.sin)) { i.who = 'הבוס'; i.sin = 'שלח לי מייל "דחוף" ביום שישי ב־14:58.'; fixed = true; } });
+  if (fixed) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
   if (!S.seeded) { seed(); S.seeded = true; save(); }
 }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} syncSW(); setBadge(); }
@@ -438,7 +438,7 @@ function seed(){
   const d = n => ymd(new Date(today().getTime() + n*DAY)), ts = n => today().getTime() + n*DAY + 9*3600e3;
   S.items = [
     {id:uid(), who:'השכן מקומה 3', sin:'לקח את החניה שלי. שוב. ועוד נופף לשלום.', insult:7, cat:'neighbors', plan:'לתלות על לוח המודעות "תודה לשכן שסוף סוף סידר את החניה" ולתת לבניין לנחש', due:d(3), status:'cooking', created:ts(-6), sample:true, log:[{t:ts(-6), e:'נרשמה'}]},
-    {id:uid(), who:'המנהלת של המשמרת', sin:'שמה אותי בקופה 7 ביום שישי בצהריים.', insult:9, cat:'work', plan:'להביא עוגה לכל הצוות ולהשאיר לה בדיוק את הפרוסה עם הקצה השרוף', due:d(0), status:'active', created:ts(-12), sample:true, log:[{t:ts(-12), e:'נרשמה'},{t:ts(-3), e:'יצאה לדרך'}]},
+    {id:uid(), who:'הבוס', sin:'שלח לי מייל "דחוף" ביום שישי ב־14:58.', insult:9, cat:'work', plan:'להביא עוגה לכל הצוות ולהשאיר לה בדיוק את הפרוסה עם הקצה השרוף', due:d(0), status:'active', created:ts(-12), sample:true, log:[{t:ts(-12), e:'נרשמה'},{t:ts(-3), e:'יצאה לדרך'}]},
     {id:uid(), who:'דודה פנינה', sin:'אמרה מול כולם שהשמנתי. בחנוכה.', insult:6, cat:'family', plan:'להחמיא לסלט של בת הדודה בדיוק כשהיא מגישה את שלה', due:d(9), status:'cooking', created:ts(-2), sample:true, log:[{t:ts(-2), e:'נרשמה'}]}
   ];
 }
@@ -471,20 +471,12 @@ function ask(title, text, yes){
 }
 
 /* ---------- logic ---------- */
-const price = it => it.insult * 12.9;
 const temp = it => Math.max(4, Math.round(90 - Math.max(0, (Date.now() - (it.created || Date.now())) / DAY) * 9));
 const tempWord = t => t > 60 ? 'רותחת' : t > 30 ? 'מתקררת' : t > 10 ? 'כמעט מוכנה' : 'קרה ומוכנה';
 const isOpen = i => i.status === 'cooking' || i.status === 'active';
 const isDue = i => isOpen(i) && i.due && parseYmd(i.due) <= today();
 const isBad = (...t) => { const s = t.join(' '); return BAD.some(r => r.test(s)); };
 function addLog(it, e){ (it.log = it.log || []).push({t:Date.now(), e}); }
-
-function barcode(seed){
-  let h = 2166136261; for (const c of String(seed)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
-  let x = 2, out = '';
-  while (x < 296) { h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; const w = 1 + (h % 3); out += `<rect x="${x}" y="0" width="${w}" height="40"/>`; x += w + 1 + ((h >>> 4) % 3); }
-  return `<svg class="barcode" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true">${out}</svg>`;
-}
 
 function rowHTML(it, quick){
   const due = it.due && isOpen(it) ? `<span class="pill ${isDue(it) ? 'hot' : ''}">${esc(fmtDate(it.due))}</span>` : '';
@@ -510,8 +502,9 @@ function renderHome(){
   $('#todayList').innerHTML = due.length ? due.map(i => rowHTML(i, true)).join('') : '<div class="empty" style="padding:10px">אין נקמות להיום</div>';
   const cook = open.filter(i => !isDue(i)).sort((a,b) => (a.due || '9').localeCompare(b.due || '9')).slice(0,3);
   $('#cookList').innerHTML = cook.length ? cook.map(i => rowHTML(i)).join('') : `<div class="empty" style="padding:10px">שום דבר לא מתבשל.<br><br><button class="btn pri" type="button" data-act="new">נקמה חדשה</button></div>`;
-  const sub = open.reduce((s,i) => s + price(i), 0), vat = sub * 0.18;
-  $('#receipt').innerHTML = `<div><span>${open.length} עלבונות פתוחים</span><span>${nis(sub)}</span></div><div><span>מע״מ עלבון 18%</span><span>${nis(vat)}</span></div><div class="sum"><span>סה״כ חוב רגשי</span><span>${nis(sub+vat)}</span></div>${barcode(open.map(i => i.id).join('') || 'clean')}`;
+  const pts = open.reduce((s,i) => s + (+i.insult || 0), 0), oldest = open.slice().sort((a,b) => (a.created || 0) - (b.created || 0))[0];
+  const age = oldest ? Math.max(0, Math.round((today().getTime() - new Date(oldest.created || Date.now()).setHours(0,0,0,0)) / DAY)) : 0;
+  $('#receipt').innerHTML = `<div><span>שורות פתוחות</span><b>${open.length}</b></div><div><span>הכי ותיקה</span><span>${oldest ? esc(oldest.who) + ' · ' + (age === 0 ? 'מהיום' : age === 1 ? 'מאתמול' : 'לפני ' + age + ' ימים') : 'אין'}</span></div><div class="sum"><span>נקודות עלבון פתוחות</span><span>${pts}</span></div>`;
 }
 
 function renderList(){
@@ -693,7 +686,7 @@ function importData(txt){
     save(); renderAll(); toast(`נטענו ${S.items.length} נקמות`);
   } catch(e) { toast('הגיבוי הזה לא נראה תקין'); }
 }
-const backupText = () => JSON.stringify({app:'kochava-revenge', v:2, items:S.items});
+const backupText = () => JSON.stringify({app:'heshbon-patuah', v:2, items:S.items});
 $('#bkCopy').addEventListener('click', () => copy(backupText(), 'הגיבוי הועתק'));
 let DL = null;
 try { if (window.claude && window.claude.use) window.claude.use('downloads').then(x => { DL = x; }).catch(() => {}); } catch(e) {}
