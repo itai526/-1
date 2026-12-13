@@ -190,6 +190,8 @@ form.f{display:grid;gap:14px}
 .idea button{min-height:40px;border-radius:10px;border:0;background:var(--card);padding:4px 12px;font-size:14px}
 .btn[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 .hint{color:var(--brand);font-weight:500;font-size:14px;min-height:0}
+#gwhat{width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:10px 12px;font-size:16px;font-weight:400}
+.hint[hidden]{display:none}
 .f select{width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
 .vrow-badge{background:var(--red);color:#fff}
 dialog{border:0;border-radius:22px;padding:0;max-width:min(440px,92vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0007}
@@ -263,9 +265,12 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
 
   <!-- מחולל -->
   <section class="screen" data-view="gen" hidden>
-    <div class="gen-out" aria-live="polite"><div><p id="gtext">בוחרים זירה ורמה, ומקבלים נקמה קטנה ובטוחה</p><small id="gsub"></small></div></div>
+    <div class="gen-out" aria-live="polite"><div><p id="gtext">כותבים מה הוא עשה, ומקבלים נקמה קטנה ובטוחה שמתאימה לזה</p><small id="gsub"></small></div></div>
     <div class="card">
-      <h3>זירה</h3>
+      <label class="fl">מה הוא עשה?<small>לא חובה. כותבים במילים פשוטות, למשל "לא החזיר לי את המטען"</small>
+        <input type="text" id="gwhat" maxlength="200" placeholder="מה הנבל עשה הפעם?"></label>
+      <p class="hint" id="gwhatHint" hidden style="margin:6px 0 0"></p>
+      <h3 style="margin-top:14px">זירה</h3>
       <div class="chips" id="gcat"></div>
       <h3 style="margin-top:14px">רמת קטנוניות</h3>
       <div class="chips" id="glvl"></div>
@@ -331,7 +336,7 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
     <div class="card set">
       <div><div class="grow"><b>מחיקת כל הנתונים</b><small>כל הנקמות, הפתוחות והסגורות</small></div><button class="btn" type="button" id="wipe">מחיקה</button></div>
     </div>
-    <p style="text-align:center;color:var(--mute);font-size:13px;margin:0">חשבון פתוח · גרסה 2.3<br>לנקמות קטנוניות ובלתי מזיקות בלבד.</p>
+    <p style="text-align:center;color:var(--mute);font-size:13px;margin:0">חשבון פתוח · גרסה 2.4<br>לנקמות קטנוניות ובלתי מזיקות בלבד.</p>
   </section>
 </main>
 
@@ -366,7 +371,8 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
       <label class="fl">תוכנית הנקמה
         <textarea id="fplan" maxlength="240" placeholder="משהו קטן ומעצבן שלא פוגע באף אחד באמת"></textarea>
       </label>
-      <button class="btn" type="button" id="suggest">הצעה לנקמה</button>
+      <button class="btn" type="button" id="suggest">הצעה לנקמה לפי מה שהוא עשה</button>
+      <span class="hint" id="fsugHint" hidden></span>
       <label class="fl">מועד הגשה<small>נקמה מגישים קרה. כמה ימים של המתנה עושים לה טוב.</small>
         <input type="date" id="fdue">
       </label>
@@ -621,6 +627,121 @@ const IDEAS = [
   ["chat",3,"לשנות את שם הקבוצה ל\"מחכים לתשובה\" בכל פעם שהוא לא עונה"]
 ];
 const SUFFIX = {1:'', 2:', ולחייך כאילו כלום', 3:', ולחייך כאילו כלום. כל יום. עד שהוא ישאל'};
+/* ---------- what he did: themes ---------- */
+const THEMES = [
+  {id:'money', name:'חייב כסף', cat:'friends', re:/כסף|שקל|ש"ח|₪|חייב לי|לא שילם|לא משלם|לא שילמה|ביט(?![א-ת])|פייבוקס|לא העביר|התחשבנ|החשבון|הלוואה|הלוויתי/g, ideas:[
+    [1,'לשלוח לו בקשת תשלום על הסכום המדויק, כולל אגורות, עם הכיתוב "בלי לחץ"'],
+    [1,'לחלק איתו את החשבון הבא לפי מה שכל אחד אכל בדיוק, עם מחשבון על השולחן'],
+    [2,'לשלוח לו "דוח רבעוני" מעוצב על החוב, כולל גרף ומסקנות'],
+    [2,'להזכיר את החוב בכל שיחה, במילה אחת שקטה: "ביט?"'],
+    [3,'לשלם לו את החוב הבא שלך אליו כולו במטבעות של עשר אגורות'],
+    [3,'לפתוח קבוצה בשם "ועד החזרת החוב" רק לשניכם, ולעדכן בה סטטוס כל שבוע']]},
+  {id:'borrow', name:'לקח ולא החזיר', cat:'friends', re:/השאלתי|השאיל|לא החזיר|לא מחזיר|לא החזירה|לקח לי את|לקח ממני|לקחה לי|מטען|המטריה|הקופסה שלי|הספר שלי|הסוודר|המעיל שלי|שלי ולא/g, ideas:[
+    [1,'לשאול ממנו משהו קטן, ולהחזיר אותו למחרת עם פתק "הוחזר בזמן" ותאריך'],
+    [1,'להדביק מדבקה "שייך ל" עם השם שלך על כל דבר שאתה משאיל לו מעכשיו'],
+    [2,'לשלוח לו כל שבוע תמונה של המקום הריק שבו הדבר שלך היה פעם, עם "#געגועים"'],
+    [2,'לפתוח לו "ספריית השאלה" עם כרטיס וחותמת, ולהחתים אותו על כל דבר שהוא לוקח'],
+    [3,'לשלוח לו מכתב רשמי ומודפס של "תזכורת מהספרייה", כולל קנס סמלי של סוכרייה'],
+    [3,'כשהוא סוף סוף יחזיר, לבקש ממנו בדיוק את אותו הדבר, ולהחזיר אותו אחרי שעה בחיוך']]},
+  {id:'late', name:'מאחר ומבריז', cat:'friends', re:/איחר|מאחר|איחור|באיחור|הבריז|מבריז|ביטל ברגע|ביטל לי|ביטלה|חיכיתי|חיכינו|לא הגיע|לא הגיעה|תקע אותי|שכח לבוא/g, ideas:[
+    [1,'להגיע לפגישה הבאה איתו בדיוק בזמן, ולהסתכל על השעון בהפגנתיות כשהוא מגיע'],
+    [1,'לקבוע איתו ב־20:07 במקום ב־20:00, ולהגיד שזה כדי שיהיה לו קל לחשב'],
+    [2,'לשלוח לו תזכורת לפגישה חצי שעה לפני, רבע שעה לפני, ו"אתה בדרך?" חמש דקות לפני'],
+    [2,'לתת לו מתנה: שעון מעורר עם הקדשה "שתמיד תגיע"'],
+    [3,'להגיד לו שהמפגש הבא מתחיל חצי שעה לפני מה שכולם יודעים, ולחכות לו עם קפה מוכן'],
+    [3,'לפתוח לו "כרטיסיית איחורים" ולהחתים אותה בכל איחור. בעשר חתימות הוא מזמין ארוחה']]},
+  {id:'ignore', name:'לא עונה', cat:'chat', re:/לא ענה|לא עונה|לא ענתה|לא עונים|לא חזר אלי|לא חזרה אלי|לא הגיב|לא מגיב|התעלם|מתעלם|השאיר בוי|השאירה בוי|וי כחול|וי כחולים|בלי תשובה|סינן|מסנן/g, ideas:[
+    [1,'לענות לו יום שלם רק "קיבלתי", בלי שום מילה נוספת'],
+    [1,'לענות לו בדיוק אחרי אותו זמן שלקח לו לענות לך, עד הדקה'],
+    [2,'לשלוח לו הקלטה קולית של ארבע דקות שבסופה רק "בקיצור, כן"'],
+    [2,'לענות על כל ההודעות שלו רק למחרת בבוקר, בבת אחת ובסדר הפוך'],
+    [3,'לשלוח לו סקר עם התשובות "כן", "לא" ו"אענה בעוד שלושה ימים"'],
+    [3,'להתחיל כל הודעה אליו ב"כמו שכתבתי לך לפני שבוע"']]},
+  {id:'remark', name:'העיר הערה', cat:'family', re:/אמר ש|אמרה ש|אמר לי ש|אמרה לי ש|העיר לי|העירה לי|הערה|העליב|העליבה|ירד עלי|ירדה עלי|ירד עליי|ביקר אותי|ביקרה אותי/g, ideas:[
+    [1,'להחמיא לו בחום על משהו לא חשוב בכלל, כמו הגרביים, בכל פעם שאתם נפגשים'],
+    [1,'להגיב לכל הערה שלו ב"וואו, תודה על המשוב", ולרשום אותה בפנקס'],
+    [2,'לשלוח לו כרטיס תודה רשמי על "ההערה הבונה" מהפעם הקודמת'],
+    [2,'לפתוח לו "תיבת משוב" קטנה, ולשים בה רק מחמאות מוגזמות'],
+    [3,'להחזיר לו את ההערה שלו מילה במילה בעוד חודש, על משהו אחר לגמרי'],
+    [3,'להעניק לו פרס "המבקר של השנה", עם נאום תודה קצר וחגיגי']]},
+  {id:'noise', name:'עושה רעש', cat:'neighbors', re:/רעש|רועש|צעק|צועק|צרח|מוזיקה|מוסיקה|רמקול|קידוח|קודח|שיפוץ|שיפוצים|נבח|נובח|מסיבה|באמצע הלילה|בשתיים בלילה|דפק בקיר|דפיקות/g, ideas:[
+    [1,'להשאיר לו ליד הדלת זוג אטמי אוזניים עם פתק "קניתי לי, אבל לך זה יעזור יותר"'],
+    [1,'לשרוק בדיוק את השיר שהוא השמיע, בכל פעם שאתם נפגשים במעלית'],
+    [2,'להתחיל ללמוד חליל. רק שלושה צלילים, ורק בשעות סבירות לגמרי'],
+    [2,'לשלוח לו תודה מנומסת על "ההופעה" ולבקש את רשימת השירים להופעה הבאה'],
+    [3,'להשאיר לו על הדלת "משוב קהל" מודפס, עם ציון לכל שיר'],
+    [3,'לבקש ממנו ביום שישי בבוקר עזרה בהזזת ספה. מוקדם. עם הרבה קולות מאמץ']]},
+  {id:'food', name:'אכל לי', cat:'work', re:/אכל|אוכל|המקרר|מהמקרר|כריך|סנדוויץ|שוקולד|עוגה|עוגיות|יוגורט|חטיף|הפיצה|הקפה שלי|גמר לי|חיסל/g, ideas:[
+    [1,'להשאיר במקרר קופסה עם הכיתוב "לא לגעת", ובתוכה רק פתק: "ידעתי"'],
+    [1,'להדביק על האוכל שלך במקרר פתק "נספר"'],
+    [2,'להביא לו בדיוק את החטיף שהוא לקח, בגרסה בלי סוכר ובלי מלח'],
+    [2,'לאפות עוגיות, להניח את הקופסה במקרר, ובתוכה רק את המתכון'],
+    [3,'לשים בקופסה שלך במקרר מקלות סלרי עם פתק "לבריאות, תמשיך לקחת"'],
+    [3,'להזמין אותו לארוחה ולהגיש לו בדיוק חצי מנה, "כי ראיתי שאתה אוהב לחלוק"']]},
+  {id:'parking', name:'חניה', cat:'neighbors', re:/חנה|חונה|חניה|חנייה|חסם|חוסם|חסימה|הרכב|האוטו|המכונית/g, ideas:[
+    [1,'להשאיר לו על השמשה פתק "חנייה יפה", עם ציון 6 מתוך 10'],
+    [1,'לחנות לידו בדיוק בתוך הקווים, עם מקום מושלם לפתוח דלת. בהפגנתיות'],
+    [2,'להשאיר לו על השמשה שרטוט של החניה, עם הקווים מודגשים בטוש'],
+    [2,'לשים בחניה שלך קונוס כתום עם שלט "שמור לחונים בתוך הקווים"'],
+    [3,'להכין לו "רישיון חנייה" מנוילן ולהגיד שמעכשיו צריך כזה בבניין'],
+    [3,'לצלם את החנייה המושלמת שלך כל בוקר ולשלוח לו "להשראה"']]},
+  {id:'line', name:'עקף בתור', cat:'super', re:/עקף|עוקף|עקפה|בתור|התור|נדחף|נדחפה|דחף|התפרץ|לקח לי את המקום|תפס לי את המקום/g, ideas:[
+    [1,'לעמוד מאחוריו בתור הבא ולספור בקול את האנשים שלפניו'],
+    [1,'להחזיק לו את הדלת ולהגיד "אחריך, אחריך, הרי אתה ממהר"'],
+    [2,'לתת לו מתנה: גליל מספרים לתור, שבכל הפתקים בו כתוב "אחרון"'],
+    [2,'להגיע לפניו למקום הבא ולשמור לו מקום בסוף, בחיוך'],
+    [3,'להכין לו תעודת "הממהר הרשמי" ולהגיש אותה בטקס קטן'],
+    [3,'ללכת איתו לסופר ולעבור תמיד לתור שזז הכי מהר, בלי להזמין אותו']]},
+  {id:'spoiler', name:'ספוילר', cat:'friends', re:/ספויל|ספוילר|גילה לי את הסוף|גילתה לי את הסוף|את הסוף של|הסוף של|הרס לי את הסדרה|הרס לי את הסרט|הרס לי את הספר|גילה מה קורה/g, ideas:[
+    [1,'לספר לו את הסוף של הספר שהוא קורא. סוף מומצא לגמרי'],
+    [1,'לשאול אותו מה לדעתו יקרה בפרק הבא, ולחייך חיוך של יודע דבר'],
+    [2,'לשלוח לו כל ערב "אל תדאג, לא אגלה לך מה קורה בעונה הבאה"'],
+    [2,'להמליץ לו בהתלהבות על סדרה בלי שום טוויסט, ולהבטיח לו טוויסט ענק'],
+    [3,'להמציא ספוילר מפורט ומשכנע לסרט שהוא מחכה לו, ולתת לו לגלות לבד שזה לא נכון'],
+    [3,'לשבת לידו בסרט ולהגיד "אה, זה החלק ש..." בכל פעם שמשהו קורה, בלי להשלים את המשפט']]},
+  {id:'gossip', name:'ריכל וגילה סודות', cat:'work', re:/רכל|רכילות|ריכל|מאחורי הגב|מאחורי גבי|סיפר לכולם|ספר לכולם|סיפרה לכולם|גילה את הסוד|הסוד שלי|סוד שלי|סודות|דיבר עלי|דיברה עלי|דיבר עליי|השמיץ|שמועה/g, ideas:[
+    [1,'לספר לו "סוד" משעמם לגמרי ולבקש שלא יספר לאף אחד'],
+    [1,'להתחיל כל שיחה איתו ב"שמעתי עליך משהו", ולעבור מיד לנושא אחר'],
+    [2,'לספר לו סוד מומצא ומצחיק על עצמך, ולבדוק תוך כמה זמן הוא חוזר אליך'],
+    [2,'לשבח אותו מאחורי הגב, בהגזמה, ולוודא שזה מגיע אליו'],
+    [3,'לתת לו מתנה: יומן סודות עם מנעול קטן. בפנים דף אחד: "למדתי"'],
+    [3,'להפיץ שמועה שהוא מכין את החומוס הכי טוב בעיר, ולחכות לבקשות']]},
+  {id:'credit', name:'לקח קרדיט', cat:'work', re:/קרדיט|הרעיון שלי|לקח את הרעיון|הציג את העבודה|העבודה שלי|כאילו זה שלו|כאילו זה שלה|התהדר|התגאה ב/g, ideas:[
+    [1,'להוסיף לכל מייל "כפי שהצעתי בישיבה הקודמת"'],
+    [1,'לחתום על כל רעיון שלך בפינה, בכתב קטן, כמו צייר'],
+    [2,'לתת לו את כל הקרדיט על הרעיון הבא שלך. רעיון גרוע במיוחד'],
+    [2,'להודות לו מול כולם על "הרעיון שלו", ואז לשאול אותו עליו שאלה מפורטת'],
+    [3,'להציג את הרעיון הבא בפגישה עם שם: "שיטת" ואחריה השם שלך, ולחזור על השם שלוש פעמים'],
+    [3,'להכין לו גביע קטן "הממציא של השנה", עם רשימה של כל הרעיונות שלך']]},
+  {id:'smug', name:'מתנשא ומתקן', cat:'family', re:/תיקן אותי|מתקן אותי|תיקנה אותי|הסביר לי|מסביר לי|מתנשא|התנשא|יודע הכל|יודע הכול|יודעת הכל|זלזל|מזלזל|לעג|צחק עלי|צחקה עלי|צחק עליי|התחכם|יותר טוב ממני/g, ideas:[
+    [1,'להודות לו בחום על כל הסבר, ולבקש שיסביר שוב, יותר לאט'],
+    [1,'לענות "מעניין" על כל משפט שלו, בטון של מדריך במוזיאון'],
+    [2,'לשאול אותו שאלה ממש קשה בנושא שהוא הכי מבין בו, ולהקשיב בעיניים גדולות'],
+    [2,'לקנות לו פנקס "דברים שאני יודע" ולבקש שימלא אותו בשבילך'],
+    [3,'להתחיל להסביר לו איך מסבירים, בשלבים, עם מצגת'],
+    [3,'לתת לו תעודת "פרופסור לכל דבר" ולפנות אליו מעכשיו רק בתואר']]},
+  {id:'mess', name:'בלגן וכלים', cat:'family', re:/כלים|הכיור|לא שטף|לא שטפה|לא ניקה|לא ניקתה|לא מנקה|לכלך|מלכלך|בלגן|זבל|הפח|לא סידר|כביסה|השאיר כוס|גרביים/g, ideas:[
+    [1,'לשטוף את כל הכלים, חוץ מכוס אחת. שלו'],
+    [1,'להדביק על הכוס שהוא השאיר פתק "אני כוס. גם אני רוצה הביתה"'],
+    [2,'לתלות טבלת תורנות מעוצבת עם כוכבים מוזהבים, ולתת לו כוכב על כל דבר קטן'],
+    [2,'להחזיר לו את הכלי המלוכלך שלו עטוף כמו מתנה, עם סרט'],
+    [3,'לקנות לו כפפות ניקוי בצבע שהוא הכי לא אוהב, עם השם שלו בטוש'],
+    [3,'לצלם את הכוס שלו כל יום מאותה זווית ולשלוח לו "דוח התקדמות"']]},
+  {id:'forgot', name:'שכח ולא הזמין', cat:'friends', re:/שכח את יום ההולדת|שכחה את יום ההולדת|שכח לי|לא בירך|לא בירכה|לא הזמין אותי|לא הזמינה אותי|לא הזמינו אותי|לא הוזמנתי|לא אמר מזל טוב/g, ideas:[
+    [1,'לשלוח לו ברכה ליום ההולדת שלו שבוע מוקדם, עם "רק רציתי להיות הראשון"'],
+    [1,'להזכיר לו כל שבוע כמה ימים נשארו ליום ההולדת שלך'],
+    [2,'לעשות מפגש קטן ולהזמין אותו רק לשעה האחרונה, "כדי שלא ישתעמם"'],
+    [2,'לשלוח לו הזמנה מודפסת לאירוע הבא שלך, עם התאריך גדול ומודגש בשלושה צבעים'],
+    [3,'לתת לו מתנה: לוח שנה שבו כל הימים המיוחדים שלך מסומנים בעיגול אדום'],
+    [3,'לבקש ממנו לארגן את המסיבה הבאה, "כי אתה הכי זוכר תאריכים"']]}
+];
+const THEME_IDEAS = THEMES.flatMap(t => t.ideas.map(i => ({cat:t.cat, lvl:i[0], text:i[1], theme:t.id})));
+function themeOf(text){
+  const s = String(text || '').replace(/[֑-ׇ]/g, '');
+  let best = null, score = 0;
+  for (const t of THEMES) { const n = (s.match(t.re) || []).length; if (n > score) { best = t; score = n; } }
+  return best;
+}
 const TIPS = ['נקמה טובה מתבשלת לאט. מי שמחכה, מרוויח.','אם הנבל יודע שנקמת בו, זה לא נקמה. זה ויכוח.','לא כועסים. פותחים שורה בחשבון.','סליחה היא הנקמה הכי מרגיזה שיש. אף אחד לא יודע מה לעשות איתה.','נקמה טובה עולה פחות מקפה ומחזיקה יותר מחודש.','תמיד לרשום. אף פעם לא להשאיר ראיות.','כשתקועים בפקק, זה הזמן לתכנן.','מי שרושם, זוכר. מי שזוכר, לא חייב לנקום מיד.'];
 const BAD = [/להרביץ|להכות|מכות|לשרוף|הצתה|לפרוץ|סיסמ|לאיים|איום|להרוג|לרצוח|נשק|סכין|לגנוב|לשבור|להרעיל|רעל|לפרסם תמונ|תעודת זהות|ת\.ז|כתובת מגורים|לעקוב אחרי|לחשוף/, /\d[\d\- ]{7,}\d/, /@[\w.-]+\.\w/];
 
@@ -892,6 +1013,7 @@ const chipsHTML = (name, arr, checked) => arr.map(c => `<label><input type="radi
 function fillForm(it){
   $('#fid').value = it ? it.id : ''; $('#fwho').value = it ? it.who : ''; $('#fsin').value = it ? it.sin : '';
   $('#fins').value = it ? it.insult : 5; $('#fplan').value = it ? (it.plan || '') : '';
+  $('#fsugHint').hidden = true;
   $('#fdue').value = it ? (it.due || '') : ymd(new Date(today().getTime() + 3*DAY));
   $('#fcat').innerHTML = chipsHTML('cat', CATS, it ? it.cat : 'work');
   $('#fwarn').hidden = true; $('#formTitle').textContent = it ? 'עריכת נקמה' : 'נקמה חדשה'; $('#fsave').textContent = it ? 'שמירה' : 'לרשום בחשבון';
@@ -903,8 +1025,8 @@ function updWhoHint(){
   const v = villains($('#fid').value).find(x => x.name === vkey($('#fwho').value)), n = v ? v.items.length : 0;
   $('#fwhoHint').textContent = !n ? '' : n === 1 ? 'שוב הוא? יש לו כבר נקמה אחת בחשבון' : `שוב הוא? יש לו כבר ${n} נקמות בחשבון`;
 }
-function newRevenge(plan, cat, who){
-  fillForm(); if (plan) $('#fplan').value = plan; if (who) { $('#fwho').value = who; updWhoHint(); }
+function newRevenge(plan, cat, who, sin){
+  fillForm(); if (plan) $('#fplan').value = plan; if (who) { $('#fwho').value = who; updWhoHint(); } if (sin) $('#fsin').value = sin;
   if (cat) { const r = document.querySelector(`input[name=cat][value="${cat}"]`); if (r) r.checked = true; }
   showSheet('#formSheet');
 }
@@ -925,8 +1047,9 @@ $('#form').addEventListener('submit', e => {
 $('#fins').addEventListener('input', updIns);
 $('#fwho').addEventListener('input', updWhoHint);
 $('#suggest').addEventListener('click', () => {
-  const cat = (document.querySelector('input[name=cat]:checked') || {}).value, v = +$('#fins').value;
-  const p = pickIdea(cat, v >= 8 ? 3 : v >= 4 ? 2 : 1); if (p) $('#fplan').value = p.out;
+  const cat = (document.querySelector('input[name=cat]:checked') || {}).value, v = +$('#fins').value, sin = $('#fsin').value.trim(), th = themeOf(sin);
+  const p = pickIdea(cat, v >= 8 ? 3 : v >= 4 ? 2 : 1, '', th && th.id); if (p) $('#fplan').value = p.out;
+  const h = $('#fsugHint'); h.textContent = th ? `מתאים למה שהוא עשה: ${th.name}` : sin ? 'לא זיהיתי מה הוא עשה, אז זו הצעה לפי הזירה' : 'כשכותבים מה הוא עשה, ההצעה מתאימה לזה'; h.hidden = false;
 });
 
 /* ---------- calendar ---------- */
@@ -1007,21 +1130,26 @@ async function copy(text, ok){ try { await navigator.clipboard.writeText(text); 
 /* ---------- generator ---------- */
 const SRC = [{id:'all', name:'כל הרעיונות'}, {id:'fav', name:'המועדפים'}, {id:'mine', name:'הרעיונות שלי'}];
 function ideaPool(src){
-  const mine = S.myIdeas.map(i => ({cat:i.cat, lvl:i.lvl, text:i.text, mine:true}));
+  const mine = S.myIdeas.map(i => ({cat:i.cat, lvl:i.lvl, text:i.text, mine:true, theme:(themeOf(i.text) || {}).id}));
   if (src === 'mine') return mine;
-  const all = IDEAS.map(i => ({cat:i[0], lvl:i[1], text:i[2]})).concat(mine);
+  const all = IDEAS.map(i => ({cat:i[0], lvl:i[1], text:i[2]})).concat(THEME_IDEAS, mine);
   return src === 'fav' ? all.filter(i => S.favIdeas.includes(i.text)) : all;
 }
-function pickIdea(cat, lvl, src){
+function pickIdea(cat, lvl, src, theme){
   const all = ideaPool(src || 'all'); if (!all.length) return null;
-  let pool = all.filter(i => (!cat || i.cat === cat) && (!lvl || i.lvl === lvl)), suffix = '';
-  if (!pool.length) { pool = all.filter(i => !cat || i.cat === cat); if (lvl > 1 && !src) suffix = SUFFIX[lvl]; }
+  const tp = theme ? all.filter(i => i.theme === theme) : [];
+  let pool, suffix = '';
+  if (tp.length) { pool = tp.filter(i => !lvl || i.lvl === lvl); if (!pool.length) pool = tp; }
+  else {
+    pool = all.filter(i => (!cat || i.cat === cat) && (!lvl || i.lvl === lvl));
+    if (!pool.length) { pool = all.filter(i => !cat || i.cat === cat); if (lvl > 1 && !src) suffix = SUFFIX[lvl]; }
+  }
   if (!pool.length) pool = all;
   const fresh = pool.filter(i => !lastIdeas.includes(i.text));
   if (fresh.length) pool = fresh;
   const p = pool[Math.floor(Math.random() * pool.length)];
   lastIdeas.push(p.text); if (lastIdeas.length > 30) lastIdeas.shift();
-  return Object.assign({}, p, {out: p.text + suffix});
+  return Object.assign({}, p, {out: p.text + suffix, fit: !!tp.length});
 }
 const radio = n => (document.querySelector(`input[name=${n}]:checked`) || {}).value;
 function updFav(){ const on = !!genIdea && S.favIdeas.includes(genIdea.text); $('#gfav').setAttribute('aria-pressed', on); $('#gfav').textContent = on ? 'במועדפים' : 'למועדפים'; }
@@ -1030,7 +1158,7 @@ function renderIdeas(){
   const favs = S.favIdeas.filter(x => !S.myIdeas.some(i => i.text === x)).map(x => `<div class="idea"><span>${esc(x)}<small>מועדף</small></span><button type="button" data-unfav="${esc(x)}">הסרה</button></div>`);
   $('#myIdeas').innerHTML = mine.concat(favs).join('') || '<div class="empty" style="padding:8px">רעיונות משלך ומועדפים יופיעו כאן</div>';
   $('#myCount').textContent = mine.length + favs.length;
-  $('#ideaTotal').textContent = `במחולל יש ${IDEAS.length + S.myIdeas.length} רעיונות`;
+  $('#ideaTotal').textContent = `במחולל יש ${IDEAS.length + THEME_IDEAS.length + S.myIdeas.length} רעיונות`;
 }
 $('#gcat').innerHTML = chipsHTML('gcat', [{id:'', name:'הפתעה'}, ...CATS], '');
 $('#glvl').innerHTML = chipsHTML('glvl', LVLS, 2);
@@ -1038,14 +1166,19 @@ $('#gsrc').innerHTML = chipsHTML('gsrc', SRC, 'all');
 $('#ideaCat').innerHTML = CATS.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
 $('#ideaLvl').innerHTML = LVLS.map(l => `<option value="${l.id}" ${l.id === 2 ? 'selected' : ''}>${esc(l.name)}</option>`).join('');
 $('#gbtn').addEventListener('click', () => {
-  const cat = radio('gcat') || '', lvl = +(radio('glvl') || 2), src = radio('gsrc') || 'all';
-  const p = pickIdea(cat, lvl, src === 'all' ? '' : src);
+  const cat = radio('gcat') || '', lvl = +(radio('glvl') || 2), src = radio('gsrc') || 'all', th = themeOf($('#gwhat').value);
+  const p = pickIdea(cat, lvl, src === 'all' ? '' : src, th && th.id);
   if (!p) { toast(src === 'fav' ? 'עוד אין מועדפים. מסמנים רעיון שאהבת ב"למועדפים"' : 'עוד אין רעיונות משלך. מוסיפים אותם למטה'); return; }
   genIdea = p; genText = p.out; $('#gtext').textContent = genText;
-  $('#gsub').textContent = [catName(p.cat), lvlName(p.lvl), p.mine ? 'רעיון שלך' : ''].filter(Boolean).join(' · ');
+  $('#gsub').textContent = [p.fit ? `על: ${th.name}` : catName(p.cat), lvlName(p.lvl), p.mine ? 'רעיון שלך' : ''].filter(Boolean).join(' · ');
   $('#guse').disabled = false; $('#gcopy').disabled = false; $('#gfav').disabled = false; updFav(); ding();
 });
-$('#guse').addEventListener('click', () => { if (genText) newRevenge(genText, genIdea && genIdea.cat); });
+$('#guse').addEventListener('click', () => { if (genText) newRevenge(genText, genIdea && genIdea.cat, '', $('#gwhat').value.trim()); });
+function updWhat(){
+  const v = $('#gwhat').value.trim(), th = themeOf(v), h = $('#gwhatHint');
+  h.textContent = th ? `זיהיתי: ${th.name}. הנקמות יתאימו לזה` : 'לא זיהיתי, אז מגרילים לפי הזירה והרמה'; h.hidden = !v;
+}
+$('#gwhat').addEventListener('input', updWhat);
 $('#gcopy').addEventListener('click', () => copy(genText, 'הועתק'));
 $('#gfav').addEventListener('click', () => {
   if (!genIdea) return; const k = S.favIdeas.indexOf(genIdea.text);
