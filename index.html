@@ -73,9 +73,9 @@ nav.tabs .fab svg{width:30px;height:30px}
 .row .e{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:13px;color:var(--mute)}
 .pill{background:var(--chip);border-radius:99px;padding:2px 10px;font-size:12px;white-space:nowrap;color:var(--ink)}
 .card .row .pill{background:var(--card)}
-.pill.hot{background:var(--red);color:#fff}
-.pill.ok{background:var(--ok);color:var(--card)}
-.pill.blue{background:var(--blue);color:var(--card)}
+.pill.hot,.card .row .pill.hot{background:var(--red);color:#fff}
+.pill.ok,.card .row .pill.ok{background:var(--ok);color:var(--card)}
+.pill.blue,.card .row .pill.blue{background:var(--blue);color:var(--card)}
 .qk{width:44px;height:44px;border-radius:12px;border:2px solid var(--red);background:transparent;color:var(--red);display:grid;place-items:center}
 .empty{text-align:center;padding:28px 10px;color:var(--mute)}
 .empty .disp{font-size:24px;color:var(--ink);display:block;margin-bottom:6px}
@@ -88,7 +88,7 @@ nav.tabs .fab svg{width:30px;height:30px}
 .btn:disabled{opacity:.45;cursor:default}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 .btns .btn{flex:1 1 140px}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--chip);border-radius:14px;padding:4px;gap:4px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--chip);border-radius:14px;padding:4px;gap:4px}
 .seg button{border:0;background:none;min-height:40px;border-radius:10px;font-size:14px}
 .seg button[aria-pressed=true]{background:var(--card);font-weight:700;box-shadow:0 1px 4px #0002}
 .search{width:100%;min-height:46px;border-radius:14px;border:0;background:var(--card);padding:10px 14px;font-size:16px;box-shadow:0 2px 10px #12302f10}
@@ -181,6 +181,17 @@ form.f{display:grid;gap:14px}
 .onb li span{font-size:14px;color:#cfe6e1}
 .onb .fine{font-size:13px;color:#cfe6e1}
 
+/* v2.3 */
+.qrbox{background:#fff;border-radius:16px;padding:8px;display:grid;place-items:center}
+.qrbox svg{width:min(76vw,340px);height:auto;display:block}
+.scan video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;background:#000;display:block}
+.idea{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--chip);border-radius:14px;padding:8px 8px 8px 12px;padding-inline-start:12px}
+.idea small{display:block;color:var(--mute);font-size:12px}
+.idea button{min-height:40px;border-radius:10px;border:0;background:var(--card);padding:4px 12px;font-size:14px}
+.btn[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.hint{color:var(--brand);font-weight:500;font-size:14px;min-height:0}
+.f select{width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+.vrow-badge{background:var(--red);color:#fff}
 dialog{border:0;border-radius:22px;padding:0;max-width:min(440px,92vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0007}
 dialog::backdrop{background:#081a1acc}
 dialog .dc{padding:22px;display:grid;gap:12px}
@@ -217,6 +228,10 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
       <h3>מתבשלות <button class="link" type="button" data-go="list">לכל הרשימה</button></h3>
       <div class="rows" id="cookList"></div>
     </div>
+    <div class="card" id="topVillainsCard" hidden>
+      <h3>החייבים הגדולים <button class="link" type="button" id="allVillains">לכל הנבלים</button></h3>
+      <div class="rows" id="topVillains"></div>
+    </div>
     <div class="card">
       <h3>מצב החשבון</h3>
       <div class="rc" id="receipt"></div>
@@ -235,6 +250,7 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
         <button type="button" data-s="open" aria-pressed="true">פתוחות</button>
         <button type="button" data-s="active" aria-pressed="false">בביצוע</button>
         <button type="button" data-s="closed" aria-pressed="false">סגורות</button>
+        <button type="button" data-s="villains" aria-pressed="false">נבלים</button>
       </div>
       <select id="sort" aria-label="מיון">
         <option value="due">לפי מועד</option>
@@ -253,11 +269,29 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
       <div class="chips" id="gcat"></div>
       <h3 style="margin-top:14px">רמת קטנוניות</h3>
       <div class="chips" id="glvl"></div>
+      <h3 style="margin-top:14px">מאיפה</h3>
+      <div class="chips" id="gsrc"></div>
     </div>
-    <button class="btn pri wide" type="button" id="gbtn">תני לי נקמה</button>
+    <button class="btn pri wide" type="button" id="gbtn">להגריל נקמה</button>
     <div class="btns">
       <button class="btn navy" type="button" id="guse" disabled>לשמור עם נבל</button>
+      <button class="btn" type="button" id="gfav" aria-pressed="false" disabled>למועדפים</button>
       <button class="btn" type="button" id="gcopy" disabled>העתקה</button>
+    </div>
+    <div class="card">
+      <h3>הרעיונות שלי <span class="pill" id="myCount">0</span></h3>
+      <form class="f" id="ideaForm" novalidate>
+        <label class="fl">רעיון חדש<small>נכנס למחולל יחד עם כל השאר</small>
+          <textarea id="ideaText" maxlength="200" placeholder="למשל: להחזיר לו את הקופסה של האוכל, ריקה ומבריקה"></textarea></label>
+        <div class="btns">
+          <select id="ideaCat" aria-label="זירה"></select>
+          <select id="ideaLvl" aria-label="רמת קטנוניות"></select>
+        </div>
+        <div class="warn" id="ideaWarn" hidden></div>
+        <button class="btn navy wide" type="submit">הוספת הרעיון</button>
+      </form>
+      <div class="rows" id="myIdeas" style="margin-top:12px"></div>
+      <p id="ideaTotal" style="margin:10px 0 0;color:var(--mute);font-size:13px"></p>
     </div>
   </section>
 
@@ -267,14 +301,25 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
       <div><div class="grow"><b>התקנה על הטלפון</b><small id="installState">פותחים בדפדפן ומוסיפים למסך הבית</small></div><button class="btn" type="button" data-act="install">איך מתקינים</button></div>
     </div>
     <div class="card set">
+      <div><div class="grow"><b>שמירה קבועה</b><small id="persistState">בודק…</small></div><button class="btn" type="button" id="persistBtn">להפעיל</button></div>
+    </div>
+    <div class="card set">
       <label><span class="grow"><b>תזכורות</b><small id="notifState">התראה כשמגיע מועד ההגשה של נקמה</small></span><input type="checkbox" class="sw" id="notif"></label>
       <label><span class="grow"><b>צליל</b><small>צלצול קטן כשנקמה נרשמת או נסגרת</small></span><input type="checkbox" class="sw" id="sound"></label>
       <label><span class="grow"><b>רטט</b><small>רטט קצר בלחיצות חשובות</small></span><input type="checkbox" class="sw" id="vib"></label>
       <label><span class="grow"><b>אנימציות</b><small>חותמת קטנה על המסך כשנקמה נרשמת או נסגרת</small></span><input type="checkbox" class="sw" id="fun"></label>
     </div>
     <div class="card">
+      <h3>העברה לטלפון אחר</h3>
+      <p style="margin:0 0 10px;color:var(--mute);font-size:14px">מציגים קוד QR בטלפון הזה וסורקים אותו בטלפון החדש.</p>
+      <div class="btns">
+        <button class="btn navy" type="button" id="qrShow">הצגת קוד QR</button>
+        <button class="btn" type="button" id="qrScan">סריקת קוד</button>
+      </div>
+    </div>
+    <div class="card">
       <h3>גיבוי</h3>
-      <p style="margin:0 0 10px;color:var(--mute);font-size:14px">הנתונים נשמרים רק במכשיר הזה. גיבוי מאפשר להעביר אותם לטלפון אחר.</p>
+      <p style="margin:0 0 10px;color:var(--mute);font-size:14px">הנתונים נשמרים רק במכשיר הזה. גיבוי לקובץ שומר עותק בצד.</p>
       <div class="btns">
         <button class="btn" type="button" id="bkSave">שמירת קובץ גיבוי</button>
         <button class="btn" type="button" id="bkCopy">העתקת גיבוי</button>
@@ -286,7 +331,7 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
     <div class="card set">
       <div><div class="grow"><b>מחיקת כל הנתונים</b><small>כל הנקמות, הפתוחות והסגורות</small></div><button class="btn" type="button" id="wipe">מחיקה</button></div>
     </div>
-    <p style="text-align:center;color:var(--mute);font-size:13px;margin:0">חשבון פתוח · גרסה 2.2<br>לנקמות קטנוניות ובלתי מזיקות בלבד.</p>
+    <p style="text-align:center;color:var(--mute);font-size:13px;margin:0">חשבון פתוח · גרסה 2.3<br>לנקמות קטנוניות ובלתי מזיקות בלבד.</p>
   </section>
 </main>
 
@@ -308,6 +353,7 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
       <label class="fl">מי הנבל?<small>כינוי בלבד, בלי שם מלא, טלפון או כתובת</small>
         <input type="text" id="fwho" maxlength="40" placeholder="למשל: השכן מקומה 3" list="villains" autocomplete="off">
         <datalist id="villains"></datalist>
+        <span class="hint" id="fwhoHint"></span>
       </label>
       <label class="fl">מה הוא עשה?
         <textarea id="fsin" maxlength="200" placeholder="למשל: לקח את החניה שלי. שוב."></textarea>
@@ -339,6 +385,15 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
   </div>
 </div>
 
+<!-- פרופיל נבל -->
+<div class="sheet" id="villainSheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="vName">
+    <div class="grab"></div>
+    <div class="sh-head"><h2>החשבון של הנבל</h2><button class="x" type="button" data-close aria-label="סגירה"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="screen" id="villain"></div>
+  </div>
+</div>
+
 <!-- היכרות -->
 <div class="onb" id="onb" hidden>
   <div class="in">
@@ -364,12 +419,35 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
   <button class="btn navy" type="button" id="installClose">הבנתי</button>
 </div></dialog>
 
+<dialog id="calDlg"><div class="dc">
+  <h2>הוספה ליומן</h2>
+  <p style="margin:0;color:var(--mute)" id="calWhat"></p>
+  <a class="btn navy" id="calGoogle" href="#" target="_blank" rel="noopener">ליומן גוגל</a>
+  <button class="btn" type="button" id="calIcs">קובץ ליומן (אייפון ושאר היומנים)</button>
+  <button class="btn" type="button" id="calClose">סגירה</button>
+</div></dialog>
+
+<dialog id="qrDlg"><div class="dc">
+  <h2>העברה לטלפון אחר</h2>
+  <div class="qrbox" id="qrBox"></div>
+  <p style="margin:0;text-align:center;font-weight:700" id="qrPart" hidden></p>
+  <p style="margin:0;color:var(--mute);font-size:14px" id="qrHow"></p>
+  <button class="btn navy" type="button" id="qrClose">סגירה</button>
+</div></dialog>
+
+<dialog id="scanDlg"><div class="dc scan">
+  <h2>סריקת קוד</h2>
+  <video id="scanVideo" playsinline muted></video>
+  <p style="margin:0;color:var(--mute);font-size:14px" id="scanState">מכוונים את המצלמה לקוד שבטלפון השני</p>
+  <button class="btn" type="button" id="scanClose">סגירה</button>
+</div></dialog>
+
 <div class="toast" id="toast" role="status" hidden><span id="toastT"></span><button type="button" id="toastB" hidden>ביטול</button></div>
 <div class="pop" id="pop" aria-hidden="true"></div>
 
 <script>
 {
-const KEY = 'heshbon-patuah-v1', OLD_KEY = 'kochava-revenge-v1';
+const KEY = 'heshbon-patuah-v1', APP_URL = 'https://itai526.github.io/-1/';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -389,59 +467,184 @@ const catName = id => (CATS.find(c => c.id === id) || {name:'כללי'}).name;
 const STATUS = {cooking:'מתבשלת', active:'בביצוע', done:'בוצעה', forgiven:'נמחלה'};
 const INSULT = ['', 'מעצבן קצת', 'עקיצה', 'עלבון סטנדרטי', 'פגיעה בכבוד', 'חוצפה', 'חוצפה עם תוספת', 'שערורייה', 'שערורייה ציבורית', 'בגידה ברמה אישית', 'דבר כזה לא שוכחים'];
 const LVLS = [{id:1,name:'קטנוני'},{id:2,name:'קטנוני מאוד'},{id:3,name:'קטנוני ברמה אחרת'}];
+const lvlName = id => (LVLS.find(l => l.id === +id) || LVLS[1]).name;
 const IDEAS = [
-  ['work',1,'להוסיף "כמו שסיכמנו" לכל מייל אליו, גם כשלא סיכמתם כלום'],
-  ['work',2,'להביא עוגה לכל הצוות ולהשאיר לו בדיוק את הפרוסה עם הקצה השרוף'],
-  ['work',3,'לשבח אותו מול כולם על משהו שהוא לא עשה, כדי שיבקשו ממנו לעשות את זה שוב'],
-  ['work',2,'לקבוע לו פגישה של 5 דקות בשם "עדכון קטן" ולא להגיד על מה'],
-  ['work',1,'להנמיך לו את הכיסא בסנטימטר אחד. כל יום. רק סנטימטר'],
-  ['family',1,'לשאול בכל ארוחת שישי "אז מה, עדיין באותה עבודה?"'],
-  ['family',2,'לספר לכולם את הסיפור המביך מהבר מצווה שלו, בגרסה המורחבת'],
-  ['family',3,'להחמיא לסלט של מישהו אחר בדיוק כשהוא מגיש את שלו'],
-  ['family',2,'לברך אותו ליום ההולדת יום אחד מאוחר. כל שנה. בלי הסבר'],
-  ['neighbors',1,'להגיד לו "בוקר טוב" בהתלהבות מוגזמת כל בוקר, עד שזה יהיה מוזר'],
-  ['neighbors',2,'לתלות על לוח המודעות "תודה לשכן שסוף סוף סידר את החניה" ולתת לבניין לנחש'],
-  ['neighbors',3,'לשרוק את המנגינה שהוא שר במקלחת בכל פעם שהוא עובר במדרגות'],
-  ['friends',1,'לענות להודעות שלו רק ב"אהה..."'],
-  ['friends',2,'לתת לו מתנה ספר בשם "איך להיות חבר טוב", עטוף יפה'],
-  ['friends',3,'להודיע בקבוצה שהוא מארח את הערב הבא, לפני שהוא יודע'],
-  ['friends',2,'להחזיר לו את העט ששאלת. בלי המכסה'],
-  ['super',1,'לאותת לו בחיוך כשהוא מחפש חניה, ואז פשוט להמשיך לנסוע'],
-  ['super',2,'לעמוד אחריו בתור לקפה ולהזמין בדיוק מה שהוא הזמין, בקול רם'],
-  ['super',3,'להגיד לו "בהצלחה!" בחום מוגזם בכל פעם שהוא יוצא מהבית, בלי להסביר למה'],
-  ['super',2,'לשלוח לו "שים לב, יש פקק" בכל פעם שהוא אומר שהוא יוצא, גם כשאין'],
-  ['chat',1,'לכתוב לו "חחח" שלושה ימים אחרי ההודעה האחרונה, בלי שום הקשר'],
-  ['chat',2,'לשלוח לו "צריך לדבר" ואחרי שעה "סתם, יש לך מטען לאייפון?"'],
-  ['chat',3,'לענות לכל הודעה שלו בהקלטה של ארבע שניות שבה שומעים רק "אממ"'],
-  ['chat',1,'לסמן לייק על כל הודעה שלו בקבוצה. כל אחת. גם על "אוקיי"']
+  ["work",1,"להוסיף \"כמו שסיכמנו\" לכל מייל אליו, גם כשלא סיכמתם כלום"],
+  ["work",2,"להביא עוגה לכל הצוות ולהשאיר לו בדיוק את הפרוסה עם הקצה השרוף"],
+  ["work",3,"לשבח אותו מול כולם על משהו שהוא לא עשה, כדי שיבקשו ממנו לעשות את זה שוב"],
+  ["work",2,"לקבוע לו פגישה של 5 דקות בשם \"עדכון קטן\" ולא להגיד על מה"],
+  ["work",1,"להנמיך לו את הכיסא בסנטימטר אחד. כל יום. רק סנטימטר"],
+  ["work",2,"לסיים כל מייל אליו ב\"בברכה ובציפייה\", בלי לפרט למה"],
+  ["work",1,"לשאול בכל ישיבה \"רגע, אפשר לחזור על זה?\" ולרשום משהו בפנים רציניות"],
+  ["work",3,"לקבוע לו פגישה של חצי שעה ביום חמישי ב־16:30, ולבטל אותה ב־16:25"],
+  ["work",2,"להכין קפה לכל מי שיושב לידו. רק לא לו"],
+  ["work",1,"להגיד \"שאלה מעולה!\" על כל שאלה שלו, גם הכי פשוטה"],
+  ["work",3,"להשאיר לו פתק \"תדבר איתי כשתתפנה\" בלי שם, ולהיות עסוק כל השבוע"],
+  ["work",1,"לענות על כל מייל שלו במילה אחת: \"מעולה\""],
+  ["work",2,"להזמין אוכל לצוות בדיוק כשהוא בפגישה, ולשמור לו את הסלט בלי הרוטב"],
+  ["work",2,"לשבת בכיסא שלו בישיבה, ולהציע לו בנדיבות את הכיסא שמתנדנד"],
+  ["work",2,"לשתף מסך בכל פגישה ולגלול לאט. מאוד לאט"],
+  ["work",1,"לקרוא לכל רעיון שלו \"מעניין\" בטון שאי אפשר לפענח"],
+  ["work",2,"לבקש ממנו \"רק חמש דקות\" ולהישאר ארבעים"],
+  ["work",3,"להציע את השם שלו לוועדה שמארגנת את מסיבת סוף השנה"],
+  ["work",2,"לאכול משהו פריך ממש ליד השולחן שלו בזמן שיחת וידאו"],
+  ["work",3,"לשלוח את סיכום הפגישה לכולם, ואליו בנפרד שעה אחרי עם \"סליחה, פספסתי אותך\""],
+  ["work",1,"להגיע לפגישות שלו דקה לפני הזמן ולחכות ליד הדלת בחיוך"],
+  ["work",3,"להציע לו עזרה בכל משימה, בקול רם, בדיוק כשהבוס עובר"],
+  ["work",1,"לשמור את הקובץ שלו בשם \"סופי_סופי_באמת_סופי\""],
+  ["work",1,"לשאול כל בוקר \"איך היה הפקק?\" גם כשהוא בא באוטובוס"],
+  ["work",2,"לשלוח לו זימון ביומן \"לשתות מים\" כל שעה עגולה"],
+  ["family",1,"לשאול בכל ארוחת שישי \"אז מה, עדיין באותה עבודה?\""],
+  ["family",2,"לספר לכולם את הסיפור המביך מהבר מצווה שלו, בגרסה המורחבת"],
+  ["family",3,"להחמיא לסלט של מישהו אחר בדיוק כשהוא מגיש את שלו"],
+  ["family",2,"לברך אותו ליום ההולדת יום אחד מאוחר. כל שנה. בלי הסבר"],
+  ["family",1,"להביא לארוחת שישי עוגה קנויה ולהגיד שאפית אותה לבד"],
+  ["family",2,"לשבת בכיסא הקבוע שלו ליד השולחן, ולהיות מופתע שזה הכיסא שלו"],
+  ["family",3,"לתת לו מתנה את מה שהוא נתן לך בשנה שעברה, באותה עטיפה"],
+  ["family",2,"לשאול \"מי רוצה את הכנף?\" ולתת אותה לכל אחד חוץ ממנו"],
+  ["family",2,"להזכיר בכל ארוחה את הפעם ההיא שהוא שכח את המפתחות בבית המלון"],
+  ["family",1,"להגיד \"אה, זה אתה?\" בכל פעם שהוא מתקשר, גם כשהשם שלו על המסך"],
+  ["family",2,"לשאול אותו בכל חג \"נו, מה עם התחביב ההוא?\" על תחביב שהוא עזב לפני עשר שנים"],
+  ["family",3,"לדבר על הסדרה שהוא באמצע ולעצור רגע לפני ספוילר. כל פעם"],
+  ["family",2,"להחמיא לו על החולצה: \"היא מזכירה לי את של סבא\""],
+  ["family",2,"לבחור את הסרט לערב המשפחתי ולהתעקש על סרט של שלוש שעות"],
+  ["family",1,"לשבח בקול את איך שהאח השני שוטף כלים"],
+  ["family",1,"להתקשר אליו כל יום שישי ב־14:00 בדיוק לשאול \"מה מביאים?\""],
+  ["family",1,"להכניס את הכוס שלו למדיח שנייה אחרי שהוא הניח אותה"],
+  ["family",3,"לספר לכולם שהוא הכי אוהב את המנה של סבתא שהוא הכי לא אוהב"],
+  ["family",2,"להזיז את השלט של הטלוויזיה למקום אחר בכל ביקור. רק קצת"],
+  ["family",1,"לברך אותו בחג בהודעה הקולית הכי ארוכה שאפשר"],
+  ["family",3,"להכיר לו את הדוד שמספר סיפורים מהצבא, ולהיעלם"],
+  ["family",2,"לשמור לו מקום ליד הילדים הכי רעשניים"],
+  ["family",3,"לקרוא לו בכינוי מהגן מול החברים שלו"],
+  ["family",2,"להציע לו עזרה בבישול, ולשאול כל שתי דקות \"בטוח שזה צריך להיות ככה?\""],
+  ["family",2,"לתת לו במתנה ספר בישול למתחילים"],
+  ["neighbors",1,"להגיד לו \"בוקר טוב\" בהתלהבות מוגזמת כל בוקר, עד שזה יהיה מוזר"],
+  ["neighbors",2,"לתלות על לוח המודעות \"תודה לשכן שסוף סוף סידר את החניה\" ולתת לבניין לנחש"],
+  ["neighbors",3,"לשרוק את המנגינה שהוא שר במקלחת בכל פעם שהוא עובר במדרגות"],
+  ["neighbors",1,"לנופף לו לשלום מהמרפסת בכל פעם שהוא יוצא, עד שזה יהפוך למסורת"],
+  ["neighbors",2,"לשאול אותו בכל פגישה במעלית \"באיזו קומה אתה גר?\""],
+  ["neighbors",2,"להשאיר לו פתק תודה על \"המוזיקה הנעימה אתמול בלילה\""],
+  ["neighbors",3,"להצביע נגד כל הצעה שלו באסיפת הדיירים, בחיוך"],
+  ["neighbors",3,"להגיע לאסיפת הדיירים עם רשימה של 14 נושאים"],
+  ["neighbors",1,"ללחוץ במעלית על הקומה שלו, ולרדת קומה אחת לפני"],
+  ["neighbors",2,"לתלות פעמון רוח בחלון שהכי קרוב אליו"],
+  ["neighbors",3,"לגדל במרפסת בדיוק את הצמח שלו, רק יותר יפה"],
+  ["neighbors",2,"לשאול אותו כל פעם \"שמעת את הרעש אתמול?\" ולא להסביר איזה"],
+  ["neighbors",1,"להחזיק לו את דלת הבניין כשהוא עוד רחוק, כדי שיצטרך למהר"],
+  ["neighbors",1,"לברך אותו \"חג שמח\" ביום רגיל לגמרי"],
+  ["neighbors",2,"לשאול בקבוצת הבניין \"של מי האופניים בלובי?\" כשברור שהם שלו, עם לב"],
+  ["neighbors",3,"לתת לו עוגיות ולהגיד \"זה על החניה\""],
+  ["neighbors",1,"לשאול אותו על כל חבילה בלובי \"זה שלך?\""],
+  ["neighbors",2,"לשיר בקול עם הרדיו בדיוק כשהוא עובר ליד הדלת"],
+  ["neighbors",3,"להזמין את כל הבניין לקפה במרפסת, ואותו אחרון"],
+  ["neighbors",1,"לנקות בהתלהבות דווקא את הרצפה מול הדלת שלו"],
+  ["neighbors",2,"לשאול \"מה שלום הכלב?\" כשאין לו כלב"],
+  ["neighbors",3,"להשאיר לו פתק \"לידיעתך\" עם ציור של עציץ, בלי שום הסבר"],
+  ["neighbors",2,"להציע לו עזרה עם הקניות ולקחת רק את השקית הכי קלה"],
+  ["neighbors",1,"לעדכן אותו כל בוקר במזג האוויר של היום, כמו חזאי"],
+  ["neighbors",2,"לקרוא לו \"שכן יקר\" בכל הודעה, גם כשאתם מתווכחים"],
+  ["friends",1,"לענות להודעות שלו רק ב\"אהה...\""],
+  ["friends",2,"לתת לו מתנה ספר בשם \"איך להיות חבר טוב\", עטוף יפה"],
+  ["friends",3,"להודיע בקבוצה שהוא מארח את הערב הבא, לפני שהוא יודע"],
+  ["friends",2,"להחזיר לו את העט ששאלת. בלי המכסה"],
+  ["friends",3,"להגיד לו \"וואו, הסוף של הסדרה...\" ולשתוק"],
+  ["friends",2,"לבחור את המסעדה הבאה, דווקא את זו שהוא לא סובל"],
+  ["friends",1,"לתייג אותו בכל סרטון של חתול עצבני ולכתוב \"זה אתה\""],
+  ["friends",2,"להגיע לערב שלו עם בדיוק אותו חטיף שהוא הביא, רק בשקית יותר גדולה"],
+  ["friends",2,"לספר את הבדיחה שלו רגע לפני שהוא מספיק"],
+  ["friends",2,"לשאול אותו \"מה איתך?\" ולענות לטלפון באמצע התשובה"],
+  ["friends",1,"לקבוע איתו ב־20:00, להגיע בדיוק בזמן ולשלוח \"איפה אתה?\" ב־20:01"],
+  ["friends",2,"להחזיר לו את הספר שהשאיל לך, עם סימנייה בעמוד האחרון"],
+  ["friends",3,"לבחור לו שיר בקריוקי. ארוך. בשפה שהוא לא מכיר"],
+  ["friends",2,"להזמין קינוח לכולם, לשכוח רק אותו, ואז להציע לו ביס"],
+  ["friends",1,"לקרוא לו בשם המלא שלו, בטון של אמא"],
+  ["friends",2,"להחמיא לבגדים שלו: \"וואו, איזה אומץ\""],
+  ["friends",1,"להציע לו טרמפ, ולעשות עיקוף \"קצר\" דרך המכולת"],
+  ["friends",2,"להמליץ לו על סדרה של שבע עונות ולשאול כל יום \"נו, איפה אתה?\""],
+  ["friends",3,"לכתוב בקבוצה \"יש לי חדשות!\" ולהיעלם לשלוש שעות"],
+  ["friends",2,"לנצח אותו בשש בש ולא להזכיר את זה. רק להסתכל"],
+  ["friends",3,"להגיד לו \"אתה נראה עייף\" בכל פעם שאתם נפגשים"],
+  ["friends",2,"לקנות לו ליום ההולדת בדיוק את מה שאתה רצית"],
+  ["friends",1,"לבחור את הסרט, ולהירדם באמצע"],
+  ["friends",3,"לחלק את החשבון במסעדה עד השקל, כולל הלחם"],
+  ["friends",1,"לשלוח לו כל בוקר \"נו, מה התוכניות להיום?\" ולא לבוא לשום תוכנית"],
+  ["super",1,"לאותת לו בחיוך כשהוא מחפש חניה, ואז פשוט להמשיך לנסוע"],
+  ["super",2,"לעמוד אחריו בתור לקפה ולהזמין בדיוק מה שהוא הזמין, בקול רם"],
+  ["super",3,"להגיד לו \"בהצלחה!\" בחום מוגזם בכל פעם שהוא יוצא מהבית, בלי להסביר למה"],
+  ["super",2,"לשלוח לו \"שים לב, יש פקק\" בכל פעם שהוא אומר שהוא יוצא, גם כשאין"],
+  ["super",1,"לנופף לו מהרכב בפקק כמו לחבר ותיק"],
+  ["super",1,"לתפוס את הספסל בתחנה ולהציע לו אותו בנדיבות בדיוק כשהאוטובוס מגיע"],
+  ["super",3,"לשמור לו מקום בתור, ולהכניס שלושה חברים לפניו"],
+  ["super",2,"לשאול בכל נסיעה משותפת \"רגע, לא היינו צריכים לפנות שם?\""],
+  ["super",2,"לבחור את המוזיקה בנסיעה משותפת: פלייליסט של שירי ילדים"],
+  ["super",2,"לשבת לידו באוטובוס ולאכול תפוח בקול"],
+  ["super",1,"לשאול אותו כל פעם \"יש לך מטבע של עשר?\""],
+  ["super",3,"להשאיר לו בתיבת הדואר עלון של בית ספר לנהיגה"],
+  ["super",2,"לשבח בקול את החניה שלו: \"וואו, רק שלושה תמרונים\""],
+  ["super",2,"לתת לו טרמפ, ולעצור בכל תחנת דלק \"רק לראות מחירים\""],
+  ["super",3,"להמליץ לו על \"קיצור דרך\" שהוא בעצם הדרך הנופית"],
+  ["super",2,"לשאול \"צריך משהו מהמכולת?\" ולחזור עם המוצר הלא נכון"],
+  ["super",1,"לדבר איתו על הליכה ספורטיבית בכל פעם שהוא לוקח מונית"],
+  ["super",2,"לשבת ליד הנהג בנסיעה משותפת ולהזיז את המראה \"רק לשנייה\""],
+  ["super",1,"לעבור לידו ברחוב ולהגיד \"אה, חשבתי שאתה מישהו אחר\""],
+  ["super",2,"לבקש ממנו לעצור \"לרגע\" ליד המכולת, ולצאת אחרי רבע שעה עם מסטיק"],
+  ["super",1,"להגיע ברגל לפגישה ולשאול אותו למה לקח לו כל כך הרבה זמן עם האוטו"],
+  ["super",3,"לנגן בנסיעה איתו את אותו שיר שוב ושוב, ולשיר רק את הפזמון"],
+  ["super",3,"לחלוק איתו מונית ולבקש לרדת בדיוק במקום שהכי קשה לעצור בו"],
+  ["super",1,"לשאול אותו ברמזור אדום \"נו, למה עצרת?\""],
+  ["super",2,"לחנות ליד הרכב שלו קרוב, אבל במרחק חוקי לגמרי"],
+  ["chat",1,"לכתוב לו \"חחח\" שלושה ימים אחרי ההודעה האחרונה, בלי שום הקשר"],
+  ["chat",2,"לשלוח לו \"צריך לדבר\" ואחרי שעה \"סתם, יש לך מטען לאייפון?\""],
+  ["chat",3,"לענות לכל הודעה שלו בהקלטה של ארבע שניות שבה שומעים רק \"אממ\""],
+  ["chat",1,"לסמן לייק על כל הודעה שלו בקבוצה. כל אחת. גם על \"אוקיי\""],
+  ["chat",1,"לשלוח לו \"בוקר טוב\" עם תמונה של פרחים, כל יום, כמו דודה"],
+  ["chat",1,"לענות לכל הודעה שלו עם אגודל, גם לשאלות"],
+  ["chat",2,"להקליד לו דקות ארוכות ולשלוח בסוף רק \"אוקיי\""],
+  ["chat",2,"לענות לו על הודעה מלפני שבוע, בדיוק כשהוא באמצע שיחה אחרת"],
+  ["chat",1,"לשלוח לו סטיקר של עצמך במקום כל תשובה"],
+  ["chat",3,"לתקן לו שגיאת כתיב עם כוכבית, גם כשהוא צדק"],
+  ["chat",3,"לצטט לו את ההודעה הישנה שבה הוא הבטיח משהו, עם סמיילי"],
+  ["chat",2,"לשלוח לו כתבה של 20 דקות קריאה ולשאול אחרי חמש דקות \"נו?\""],
+  ["chat",2,"להעביר לו כל בוקר בדיחה מהקבוצה של ההורים"],
+  ["chat",1,"לענות על כל הודעה שלו במילה \"מעניין\", ולא יותר"],
+  ["chat",3,"לשאול בקבוצה \"מי מגיע?\" ולענות לכולם חוץ ממנו \"סבבה\""],
+  ["chat",2,"לשלוח לו \"?\" בלי שום הקשר, ולא להסביר"],
+  ["chat",3,"לשלוח לו הקלטה של דקה וחצי שבה רק אומרים \"בקיצור...\""],
+  ["chat",2,"לענות על כל שאלה שלו בשאלה אחרת"],
+  ["chat",2,"לקרוא את ההודעה שלו, ולענות אחרי יומיים: \"ראיתי\""],
+  ["chat",1,"לשלוח \"חחחחחחחחח\" על הודעה רצינית"],
+  ["chat",3,"להצמיד בראש הקבוצה את ההודעה שלו. את זו עם שגיאת הכתיב"],
+  ["chat",2,"לשלוח לו את המם שהוא שלח לך, שבוע אחרי, כאילו מצאת אותו לבד"],
+  ["chat",1,"לענות לו רק בשעות עגולות"],
+  ["chat",1,"לשלוח לו \"בטעות\" רשימת קניות"],
+  ["chat",3,"לשנות את שם הקבוצה ל\"מחכים לתשובה\" בכל פעם שהוא לא עונה"]
 ];
 const SUFFIX = {1:'', 2:', ולחייך כאילו כלום', 3:', ולחייך כאילו כלום. כל יום. עד שהוא ישאל'};
 const TIPS = ['נקמה טובה מתבשלת לאט. מי שמחכה, מרוויח.','אם הנבל יודע שנקמת בו, זה לא נקמה. זה ויכוח.','לא כועסים. פותחים שורה בחשבון.','סליחה היא הנקמה הכי מרגיזה שיש. אף אחד לא יודע מה לעשות איתה.','נקמה טובה עולה פחות מקפה ומחזיקה יותר מחודש.','תמיד לרשום. אף פעם לא להשאיר ראיות.','כשתקועים בפקק, זה הזמן לתכנן.','מי שרושם, זוכר. מי שזוכר, לא חייב לנקום מיד.'];
 const BAD = [/להרביץ|להכות|מכות|לשרוף|הצתה|לפרוץ|סיסמ|לאיים|איום|להרוג|לרצוח|נשק|סכין|לגנוב|לשבור|להרעיל|רעל|לפרסם תמונ|תעודת זהות|ת\.ז|כתובת מגורים|לעקוב אחרי|לחשוף/, /\d[\d\- ]{7,}\d/, /@[\w.-]+\.\w/];
 
-let S = {items:[], sound:true, vib:true, fun:true, notif:false, intro:false, seeded:false, notified:{}};
-let view = 'home', seg = 'open', sortBy = 'due', query = '', lastIdea = null, genText = '', toastTimer = 0, undoFn = null, openId = null, deferredInstall = null;
+let S = {items:[], sound:true, vib:true, fun:true, notif:false, intro:false, seeded:false, notified:{}, myIdeas:[], favIdeas:[]};
+let view = 'home', seg = 'open', sortBy = 'due', query = '', lastIdeas = [], genIdea = null, genText = '', toastTimer = 0, undoFn = null, openId = null, openVillain = null, deferredInstall = null, removedSamples = 0, calItem = null;
 
 /* ---------- storage ---------- */
 function load(){
-  try { if (!localStorage.getItem(KEY) && localStorage.getItem(OLD_KEY)) { localStorage.setItem(KEY, localStorage.getItem(OLD_KEY)); localStorage.removeItem(OLD_KEY); } } catch(e) {}
+  try {
+    if (!localStorage.getItem(KEY)) for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k !== KEY && /-revenge-v1$/.test(k)) { localStorage.setItem(KEY, localStorage.getItem(k)); localStorage.removeItem(k); break; }
+    }
+  } catch(e) {}
   try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e) {}
   if (!Array.isArray(S.items)) S.items = [];
   if (!S.notified || typeof S.notified !== 'object') S.notified = {};
-  let fixed = false;
-  S.items.forEach(i => { if (!Array.isArray(i.log)) i.log = [{t:i.created || Date.now(), e:'נרשמה'}]; if (i.sample && /קופה/.test(i.sin)) { i.who = 'הבוס'; i.sin = 'שלח לי מייל "דחוף" ביום שישי ב־14:58.'; fixed = true; } });
-  if (fixed) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
-  if (!S.seeded) { seed(); S.seeded = true; save(); }
+  if (!Array.isArray(S.myIdeas)) S.myIdeas = [];
+  if (!Array.isArray(S.favIdeas)) S.favIdeas = [];
+  S.items.forEach(i => { if (!Array.isArray(i.log)) i.log = [{t:i.created || Date.now(), e:'נרשמה'}]; });
+  const before = S.items.length; S.items = S.items.filter(i => !i.sample); removedSamples = before - S.items.length;
+  if (removedSamples || !S.seeded) { S.seeded = true; save(); }
 }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} syncSW(); setBadge(); }
-function seed(){
-  const d = n => ymd(new Date(today().getTime() + n*DAY)), ts = n => today().getTime() + n*DAY + 9*3600e3;
-  S.items = [
-    {id:uid(), who:'השכן מקומה 3', sin:'לקח את החניה שלי. שוב. ועוד נופף לשלום.', insult:7, cat:'neighbors', plan:'לתלות על לוח המודעות "תודה לשכן שסוף סוף סידר את החניה" ולתת לבניין לנחש', due:d(3), status:'cooking', created:ts(-6), sample:true, log:[{t:ts(-6), e:'נרשמה'}]},
-    {id:uid(), who:'הבוס', sin:'שלח לי מייל "דחוף" ביום שישי ב־14:58.', insult:9, cat:'work', plan:'להביא עוגה לכל הצוות ולהשאיר לה בדיוק את הפרוסה עם הקצה השרוף', due:d(0), status:'active', created:ts(-12), sample:true, log:[{t:ts(-12), e:'נרשמה'},{t:ts(-3), e:'יצאה לדרך'}]},
-    {id:uid(), who:'דודה פנינה', sin:'אמרה מול כולם שהשמנתי. בחנוכה.', insult:6, cat:'family', plan:'להחמיא לסלט של בת הדודה בדיוק כשהיא מגישה את שלה', due:d(9), status:'cooking', created:ts(-2), sample:true, log:[{t:ts(-2), e:'נרשמה'}]}
-  ];
-}
 
 /* ---------- feedback ---------- */
 let AC = null;
@@ -459,14 +662,43 @@ function ding(kind){
 function pop(text){ if (!S.fun) return; const p = $('#pop'); p.innerHTML = `<span>${esc(text)}</span>`; clearTimeout(pop.t); pop.t = setTimeout(() => { p.innerHTML = ''; }, 1200); }
 function toast(text, undo){
   $('#toastT').textContent = text; undoFn = undo || null; $('#toastB').hidden = !undo; $('#toast').hidden = false;
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('#toast').hidden = true; undoFn = null; }, undo ? 6000 : 3000);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('#toast').hidden = true; undoFn = null; }, undo ? 6000 : 3500);
 }
+
+/* ---------- back button: every open sheet or dialog gets a history entry ---------- */
+const layers = [], pendingPush = [];
+let skipPop = 0, tabPushed = false, handoff = null, skipTimer = 0;
+function hpush(state, url){ try { url === undefined ? history.pushState(state, '') : history.pushState(state, '', url); return true; } catch(e) { return false; } }
+function flushPending(){ skipPop = 0; clearTimeout(skipTimer); pendingPush.splice(0).forEach(([s, u]) => hpush(s, u)); }
+function safePush(state, url){ if (skipPop > 0) { pendingPush.push([state, url]); return true; } return hpush(state, url); }
+function goBack(){ skipPop++; clearTimeout(skipTimer); skipTimer = setTimeout(() => { if (skipPop) flushPending(); }, 700); try { history.back(); } catch(e) { skipPop--; } }
+function pushLayer(id, close){ let pushed; if (handoff) { pushed = handoff.pushed; handoff = null; } else pushed = safePush({nk:'layer'}); layers.push({id, close, pushed}); }
+function dropLayer(id, swap){
+  const i = layers.findIndex(l => l.id === id); if (i < 0) return;
+  const [l] = layers.splice(i, 1);
+  if (swap) { handoff = {pushed: l.pushed}; return; }
+  if (l.pushed) goBack();
+}
+window.addEventListener('popstate', () => {
+  if (skipPop > 0) { if (--skipPop === 0) flushPending(); return; }
+  const l = layers.pop(); if (l) { l.close(); return; }
+  const v = location.hash.slice(1); tabPushed = false; show(VIEWS[v] ? v : 'home', 'pop');
+});
+function openDlg(d){
+  try { d.showModal(); } catch(e) { return false; }
+  const id = '#' + d.id; pushLayer(id, () => { try { d.close(); } catch(e) {} });
+  if (!d._nk) { d._nk = 1; d.addEventListener('close', () => dropLayer(id)); }
+  return true;
+}
+function closeDlg(d){ dropLayer('#' + d.id); try { d.close(); } catch(e) {} }
 function ask(title, text, yes){
   return new Promise(res => {
     const d = $('#confirm'); $('#cTitle').textContent = title; $('#cText').textContent = text; $('#cYes').textContent = yes;
-    const done = v => { try { d.close(); } catch(e) {} res(v); };
-    $('#cYes').onclick = () => done(true); $('#cNo').onclick = () => done(false); d.oncancel = e => { e.preventDefault(); done(false); };
-    try { d.showModal(); } catch(e) { res(true); }
+    let settled = false; const done = v => { if (settled) return; settled = true; closeDlg(d); res(v); };
+    $('#cYes').onclick = () => done(true); $('#cNo').onclick = () => done(false);
+    d.oncancel = e => { e.preventDefault(); done(false); };
+    d.onclose = () => done(false);
+    if (!openDlg(d)) { settled = true; res(true); }
   });
 }
 
@@ -477,6 +709,29 @@ const isOpen = i => i.status === 'cooking' || i.status === 'active';
 const isDue = i => isOpen(i) && i.due && parseYmd(i.due) <= today();
 const isBad = (...t) => { const s = t.join(' '); return BAD.some(r => r.test(s)); };
 function addLog(it, e){ (it.log = it.log || []).push({t:Date.now(), e}); }
+
+/* ---------- villains ---------- */
+const vkey = s => String(s || '').trim().replace(/\s+/g, ' ');
+function villains(exceptId){
+  const m = new Map();
+  for (const i of S.items) {
+    if (i.id === exceptId) continue;
+    const k = vkey(i.who); if (!k) continue;
+    let v = m.get(k); if (!v) m.set(k, v = {name:k, items:[], open:0, done:0, forgiven:0, debt:0, total:0});
+    v.items.push(i); v.total += +i.insult || 0;
+    if (isOpen(i)) { v.open++; v.debt += +i.insult || 0; } else if (i.status === 'done') v.done++; else v.forgiven++;
+  }
+  return [...m.values()];
+}
+const repeatTag = v => v.items.length >= 5 ? 'עבריין סדרתי' : v.items.length >= 2 ? 'עבריין חוזר' : '';
+function villainRow(v){
+  const tag = repeatTag(v);
+  return `<button class="row" type="button" data-villain="${esc(v.name)}">
+    <span class="av ${v.debt >= 15 ? 'hot' : ''}" aria-hidden="true">${esc(initial(v.name))}</span>
+    <span style="display:grid;min-width:0"><span class="t">${esc(v.name)}</span><span class="s">${v.items.length === 1 ? 'נקמה אחת' : v.items.length + ' נקמות'}${v.open ? ' · ' + (v.open === 1 ? 'אחת פתוחה' : v.open + ' פתוחות') : ''}</span></span>
+    <span class="e">${tag ? `<span class="pill hot">${tag}</span>` : ''}<span>חוב ${v.debt}</span></span>
+  </button>`;
+}
 
 function rowHTML(it, quick){
   const due = it.due && isOpen(it) ? `<span class="pill ${isDue(it) ? 'hot' : ''}">${esc(fmtDate(it.due))}</span>` : '';
@@ -502,6 +757,9 @@ function renderHome(){
   $('#todayList').innerHTML = due.length ? due.map(i => rowHTML(i, true)).join('') : '<div class="empty" style="padding:10px">אין נקמות להיום</div>';
   const cook = open.filter(i => !isDue(i)).sort((a,b) => (a.due || '9').localeCompare(b.due || '9')).slice(0,3);
   $('#cookList').innerHTML = cook.length ? cook.map(i => rowHTML(i)).join('') : `<div class="empty" style="padding:10px">שום דבר לא מתבשל.<br><br><button class="btn pri" type="button" data-act="new">נקמה חדשה</button></div>`;
+  const top = villains().filter(v => v.debt > 0).sort((a,b) => b.debt - a.debt || b.items.length - a.items.length).slice(0,3);
+  $('#topVillainsCard').hidden = !top.length;
+  $('#topVillains').innerHTML = top.map(villainRow).join('');
   const pts = open.reduce((s,i) => s + (+i.insult || 0), 0), oldest = open.slice().sort((a,b) => (a.created || 0) - (b.created || 0))[0];
   const age = oldest ? Math.max(0, Math.round((today().getTime() - new Date(oldest.created || Date.now()).setHours(0,0,0,0)) / DAY)) : 0;
   $('#receipt').innerHTML = `<div><span>שורות פתוחות</span><b>${open.length}</b></div><div><span>הכי ותיקה</span><span>${oldest ? esc(oldest.who) + ' · ' + (age === 0 ? 'מהיום' : age === 1 ? 'מאתמול' : 'לפני ' + age + ' ימים') : 'אין'}</span></div><div class="sum"><span>נקודות עלבון פתוחות</span><span>${pts}</span></div>`;
@@ -509,6 +767,13 @@ function renderHome(){
 
 function renderList(){
   const q = query.trim();
+  if (seg === 'villains') {
+    let vs = villains(); if (q) vs = vs.filter(v => v.name.includes(q));
+    vs.sort((a,b) => b.debt - a.debt || b.items.length - a.items.length || a.name.localeCompare(b.name, 'he'));
+    $('#list').innerHTML = vs.length ? vs.map(villainRow).join('') : q ? '<div class="empty"><span class="disp">אין התאמות</span>נסו שם אחר</div>' :
+      '<div class="empty"><span class="disp">עוד אין נבלים</span>כל מי שנרשם בחשבון מקבל כאן כרטיס משלו</div>';
+    return;
+  }
   let a = S.items.filter(i => seg === 'open' ? isOpen(i) : seg === 'active' ? i.status === 'active' : !isOpen(i));
   if (q) a = a.filter(i => (i.who + ' ' + i.sin + ' ' + (i.plan || '') + ' ' + (i.notes || '')).includes(q));
   a.sort(seg === 'closed' ? (x,y) => (y.closed||0) - (x.closed||0) : sortBy === 'insult' ? (x,y) => y.insult - x.insult : sortBy === 'new' ? (x,y) => y.created - x.created : (x,y) => (x.due || '9').localeCompare(y.due || '9'));
@@ -517,13 +782,15 @@ function renderList(){
     seg === 'closed' ? '<div class="empty"><span class="disp">עוד אין חשבונות סגורים</span>נקמה שבוצעה או נמחלה מגיעה לכאן</div>' :
     '<div class="empty"><span class="disp">החשבון נקי</span><br><button class="btn pri" type="button" data-act="new">נקמה חדשה</button></div>';
 }
+function setSeg(s){ seg = s; $$('#seg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.s === s)); $('#sort').hidden = s === 'closed' || s === 'villains'; renderList(); }
 
 function renderDetail(){
   const it = S.items.find(i => i.id === openId); if (!it) { closeSheet('#detailSheet'); return; }
-  const t = temp(it), open = isOpen(it);
+  const t = temp(it), open = isOpen(it), v = villains().find(x => x.name === vkey(it.who)), tag = v ? repeatTag(v) : '';
   $('#detail').innerHTML = `
     <div class="dt-top"><span class="av ${it.insult >= 8 ? 'hot' : ''}" aria-hidden="true">${esc(initial(it.who))}</span>
-      <div><h2 id="dWho">${esc(it.who)}</h2><div style="color:var(--mute)">${esc(it.sin)}</div></div></div>
+      <div><h2 id="dWho">${esc(it.who)}</h2><div style="color:var(--mute)">${esc(it.sin)}</div>
+      ${v ? `<button class="link" type="button" data-villain="${esc(v.name)}">כל החשבון של ${esc(v.name)}${v.items.length > 1 ? ` · ${v.items.length} נקמות` : ''}</button>${tag ? ` <span class="pill hot">${tag}</span>` : ''}` : ''}</div></div>
     ${it.plan ? `<div class="plan"><b>התוכנית</b><br>${esc(it.plan)}</div>` : ''}
     <div class="kv">
       <div><span>מצב</span><b>${esc(STATUS[it.status])}</b></div>
@@ -538,6 +805,7 @@ function renderDetail(){
       <button class="btn" type="button" data-a="forgive" data-id="${it.id}">סלחתי</button>` :
       `<button class="btn navy" type="button" data-a="reopen" data-id="${it.id}">פתיחה מחדש</button>`}
     </div>
+    ${open ? `<button class="btn wide" type="button" data-a="cal" data-id="${it.id}"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>הוספה ליומן</button>` : ''}
     <label class="fl">יומן<small>הערות לעצמך, נשמרות אוטומטית</small><textarea class="notes" id="dNotes" maxlength="1000" placeholder="למשל: הוא שם לב למדבקה אחרי שעתיים">${esc(it.notes || '')}</textarea></label>
     <div><b>היסטוריה</b><ul class="log" style="margin-top:8px">${(it.log || []).slice().reverse().map(l => `<li><span>${esc(l.e)}</span><time>${esc(fmtTime(l.t))}</time></li>`).join('')}</ul></div>
     <div class="btns">
@@ -545,7 +813,27 @@ function renderDetail(){
       <button class="btn" type="button" data-a="copy" data-id="${it.id}">העתקה</button>
       <button class="btn" type="button" data-a="del" data-id="${it.id}">מחיקה</button>
     </div>`;
-  $('#dNotes').addEventListener('input', e => { it.notes = e.target.value; it.sample = false; clearTimeout(renderDetail.t); renderDetail.t = setTimeout(save, 400); });
+  $('#dNotes').addEventListener('input', e => { it.notes = e.target.value; clearTimeout(renderDetail.t); renderDetail.t = setTimeout(save, 400); });
+}
+
+function renderVillain(){
+  const v = villains().find(x => x.name === openVillain); if (!v) { closeSheet('#villainSheet'); return; }
+  const tag = repeatTag(v), first = Math.min(...v.items.map(i => i.created || Date.now()));
+  const items = v.items.slice().sort((a,b) => (isOpen(b) - isOpen(a)) || (b.created || 0) - (a.created || 0));
+  $('#villain').innerHTML = `
+    <div class="dt-top"><span class="av ${v.debt >= 15 ? 'hot' : ''}" aria-hidden="true">${esc(initial(v.name))}</span>
+      <div><h2 id="vName">${esc(v.name)}</h2><div style="color:var(--mute)">בחשבון מאז ${esc(new Date(first).toLocaleDateString('he-IL', {day:'numeric', month:'short', year:'numeric'}))}</div>
+      ${tag ? `<span class="pill hot" style="display:inline-block;margin-top:6px">${tag}</span>` : ''}</div></div>
+    <div class="kv">
+      <div style="grid-column:1/-1"><span>חוב פתוח</span><b style="font-family:'Secular One',Rubik,sans-serif;font-size:28px;font-weight:400">${v.debt} נקודות עלבון</b></div>
+      <div><span>נקמות בחשבון</span><b>${v.items.length}</b></div>
+      <div><span>פתוחות</span><b>${v.open}</b></div>
+      <div><span>בוצעו</span><b>${v.done}</b></div>
+      <div><span>נמחלו</span><b>${v.forgiven}</b></div>
+      <div style="grid-column:1/-1"><span>כל העלבונות, מאז ומעולם</span><b>${v.total} נקודות</b></div>
+    </div>
+    <button class="btn pri wide" type="button" data-vnew="${esc(v.name)}">עוד שורה בחשבון הזה</button>
+    <div class="rows">${items.map(i => rowHTML(i)).join('')}</div>`;
 }
 
 function renderSettings(){
@@ -555,23 +843,49 @@ function renderSettings(){
   $('#notifState').textContent = perm === 'unsupported' ? 'הדפדפן הזה לא תומך בהתראות. אחרי התקנה זה בדרך כלל עובד.' :
     perm === 'denied' ? 'ההתראות חסומות בהגדרות הדפדפן' : 'התראה כשמגיע מועד ההגשה של נקמה';
   $('#installState').textContent = standalone() ? 'מותקנת במכשיר הזה' : 'אייקון במסך הבית, מסך מלא ועבודה בלי אינטרנט';
+  renderPersist();
 }
 
-function renderAll(){ renderHome(); renderList(); renderSettings(); if (openId && !$('#detailSheet').hidden) renderDetail(); }
+function renderAll(){ renderHome(); renderList(); renderSettings(); renderIdeas();
+  if (openId && !$('#detailSheet').hidden) renderDetail();
+  if (openVillain && !$('#villainSheet').hidden) renderVillain(); }
 
 /* ---------- navigation ---------- */
 const VIEWS = {home:'חשבון פתוח', list:'הנקמות שלי', gen:'מחולל הנקמות', settings:'הגדרות'};
-function show(v, fromHash){
-  if (!VIEWS[v]) v = 'home'; view = v;
+const SHEETS = ['#formSheet', '#detailSheet', '#villainSheet'];
+function show(v, mode){
+  if (!VIEWS[v]) v = 'home';
+  if (mode === 'user') {
+    if (v !== view) {
+      if (v === 'home') { if (tabPushed) { tabPushed = false; goBack(); } else { try { history.replaceState(null, '', '#home'); } catch(e) {} } }
+      else if (tabPushed) { try { history.replaceState({nk:'tab'}, '', '#' + v); } catch(e) {} }
+      else if (view === 'home') tabPushed = safePush({nk:'tab'}, '#' + v);
+      else { try { history.replaceState(null, '', '#' + v); } catch(e) {} }
+    }
+  } else if (mode !== 'pop') { try { history.replaceState(null, '', '#' + v); } catch(e) {} }
+  view = v;
   $$('[data-view]').forEach(s => s.hidden = s.dataset.view !== v);
   $$('nav.tabs [data-go]').forEach(b => b.dataset.go === v ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
   $('#title').textContent = VIEWS[v];
-  if (!fromHash && location.hash !== '#' + v) { try { history.replaceState(null, '', '#' + v); } catch(e) {} }
   window.scrollTo(0, 0);
 }
-function openSheet(sel){ const s = $(sel); s.hidden = false; document.body.style.overflow = 'hidden'; setTimeout(() => { const f = s.querySelector('input[type=text],textarea,button'); f && f.focus({preventScroll:true}); }, 60); }
-function closeSheet(sel){ $(sel).hidden = true; if ($$('.sheet').every(s => s.hidden)) document.body.style.overflow = ''; if (sel === '#detailSheet') openId = null; }
-function openDetail(id){ openId = id; renderDetail(); openSheet('#detailSheet'); }
+function openSheet(sel){
+  const s = $(sel); if (!s.hidden) return;
+  s.hidden = false; document.body.style.overflow = 'hidden';
+  pushLayer(sel, () => closeSheet(sel));
+  setTimeout(() => { const f = s.querySelector('input[type=text],textarea,button'); f && f.focus({preventScroll:true}); }, 60);
+}
+function closeSheet(sel, swap){
+  const s = $(sel); if (s.hidden) return;
+  s.hidden = true;
+  if ($$('.sheet').every(x => x.hidden)) document.body.style.overflow = '';
+  if (sel === '#detailSheet') openId = null;
+  if (sel === '#villainSheet') openVillain = null;
+  dropLayer(sel, swap);
+}
+function showSheet(sel){ const cur = SHEETS.find(s => s !== sel && !$(s).hidden); if (cur) closeSheet(cur, true); openSheet(sel); }
+function openDetail(id){ openId = id; renderDetail(); if (openId) showSheet('#detailSheet'); }
+function openVillainProfile(name){ openVillain = vkey(name); renderVillain(); if (openVillain) showSheet('#villainSheet'); }
 
 /* ---------- form ---------- */
 const chipsHTML = (name, arr, checked) => arr.map(c => `<label><input type="radio" name="${name}" value="${c.id}" ${String(c.id) === String(checked) ? 'checked' : ''}><span>${esc(c.name)}</span></label>`).join('');
@@ -580,47 +894,88 @@ function fillForm(it){
   $('#fins').value = it ? it.insult : 5; $('#fplan').value = it ? (it.plan || '') : '';
   $('#fdue').value = it ? (it.due || '') : ymd(new Date(today().getTime() + 3*DAY));
   $('#fcat').innerHTML = chipsHTML('cat', CATS, it ? it.cat : 'work');
-  $('#fwarn').hidden = true; $('#formTitle').textContent = it ? 'עריכת נקמה' : 'נקמה חדשה'; $('#fsave').textContent = it ? 'שמירה' : 'לקופה!';
-  $('#villains').innerHTML = [...new Set(S.items.map(i => i.who))].map(w => `<option value="${esc(w)}">`).join('');
-  updIns();
+  $('#fwarn').hidden = true; $('#formTitle').textContent = it ? 'עריכת נקמה' : 'נקמה חדשה'; $('#fsave').textContent = it ? 'שמירה' : 'לרשום בחשבון';
+  $('#villains').innerHTML = villains().map(v => `<option value="${esc(v.name)}">`).join('');
+  updIns(); updWhoHint();
 }
 function updIns(){ const v = +$('#fins').value; $('#finsOut').textContent = v; $('#finsLbl').textContent = INSULT[v]; }
-function pickIdea(cat, lvl){
-  let pool = IDEAS.filter(i => (!cat || i[0] === cat) && (!lvl || i[1] === lvl));
-  if (!pool.length) pool = IDEAS.filter(i => !cat || i[0] === cat);
-  if (pool.length > 1 && lastIdea) pool = pool.filter(i => i !== lastIdea);
-  const p = pool[Math.floor(Math.random() * pool.length)]; lastIdea = p;
-  return p[2] + SUFFIX[lvl || p[1]];
+function updWhoHint(){
+  const v = villains($('#fid').value).find(x => x.name === vkey($('#fwho').value)), n = v ? v.items.length : 0;
+  $('#fwhoHint').textContent = !n ? '' : n === 1 ? 'שוב הוא? יש לו כבר נקמה אחת בחשבון' : `שוב הוא? יש לו כבר ${n} נקמות בחשבון`;
 }
-function newRevenge(plan, cat){ closeSheet('#detailSheet'); fillForm(); if (plan) $('#fplan').value = plan; if (cat) { const r = document.querySelector(`input[name=cat][value="${cat}"]`); if (r) r.checked = true; } openSheet('#formSheet'); }
+function newRevenge(plan, cat, who){
+  fillForm(); if (plan) $('#fplan').value = plan; if (who) { $('#fwho').value = who; updWhoHint(); }
+  if (cat) { const r = document.querySelector(`input[name=cat][value="${cat}"]`); if (r) r.checked = true; }
+  showSheet('#formSheet');
+}
 
 $('#form').addEventListener('submit', e => {
   e.preventDefault();
-  const who = $('#fwho').value.trim(), sin = $('#fsin').value.trim(), plan = $('#fplan').value.trim(), w = $('#fwarn');
+  const who = vkey($('#fwho').value), sin = $('#fsin').value.trim(), plan = $('#fplan').value.trim(), w = $('#fwarn');
   if (!who || !sin) { w.textContent = 'חסר משהו: מי הנבל ומה הוא עשה.'; w.hidden = false; return; }
   if (isBad(who, sin, plan)) { w.textContent = 'וואלה, זה כבר לא נקמה קטנונית, זה תיק. בלי אלימות, בלי איומים ובלי פרטים אישיים כמו טלפון, מייל או כתובת.'; w.hidden = false; return; }
   const cat = (document.querySelector('input[name=cat]:checked') || {}).value || 'work', id = $('#fid').value;
   const data = {who, sin, plan, cat, insult:+$('#fins').value, due:$('#fdue').value};
-  if (id) { const it = S.items.find(i => i.id === id); if (it) { Object.assign(it, data, {sample:false}); addLog(it, 'נערכה'); } toast('נשמר'); }
+  if (id) { const it = S.items.find(i => i.id === id); if (it) { Object.assign(it, data); addLog(it, 'נערכה'); } toast('נשמר'); }
   else { S.items.push(Object.assign({id:uid(), status:'cooking', created:Date.now(), log:[{t:Date.now(), e:'נרשמה'}]}, data)); ding(); pop('נרשם!'); }
   save(); closeSheet('#formSheet'); renderAll();
-  if (!id && view !== 'home' && view !== 'list') show('home');
   maybeAskNotif();
+  if (!id && !S.persistAsked) askPersist();
 });
 $('#fins').addEventListener('input', updIns);
+$('#fwho').addEventListener('input', updWhoHint);
 $('#suggest').addEventListener('click', () => {
   const cat = (document.querySelector('input[name=cat]:checked') || {}).value, v = +$('#fins').value;
-  $('#fplan').value = pickIdea(cat, v >= 8 ? 3 : v >= 4 ? 2 : 1);
+  const p = pickIdea(cat, v >= 8 ? 3 : v >= 4 ? 2 : 1); if (p) $('#fplan').value = p.out;
 });
+
+/* ---------- calendar ---------- */
+const icsEsc = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+function icsFold(line){
+  const enc = new TextEncoder(), out = []; let cur = '', bytes = 0;
+  for (const ch of line) { const b = enc.encode(ch).length; if (bytes + b > 75) { out.push(cur); cur = ' '; bytes = 1; } cur += ch; bytes += b; }
+  out.push(cur); return out.join('\r\n');
+}
+function calData(it){
+  const d = parseYmd(it.due), next = ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1));
+  const title = `נקמה: ${it.who}`, body = [it.plan ? 'התוכנית: ' + it.plan : '', 'מה הוא עשה: ' + it.sin, 'מתוך חשבון פתוח'].filter(Boolean).join('\n');
+  return {title, body, start: it.due.replace(/-/g, ''), end: next.replace(/-/g, '')};
+}
+function icsFor(it){
+  const c = calData(it), stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//heshbon-patuah//he', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+    `UID:${it.id}@heshbon-patuah`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${c.start}`, `DTEND;VALUE=DATE:${c.end}`,
+    `SUMMARY:${icsEsc(c.title)}`, `DESCRIPTION:${icsEsc(c.body)}`, 'TRANSP:TRANSPARENT',
+    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(c.title)}`, 'TRIGGER;RELATED=START:PT9H', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR'].map(icsFold).join('\r\n') + '\r\n';
+}
+const gcalUrl = it => { const c = calData(it); return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({action:'TEMPLATE', text:c.title, dates:`${c.start}/${c.end}`, details:c.body}).toString(); };
+function openCal(it){
+  if (!it.due) { toast('קודם קובעים מועד הגשה בעריכה'); return; }
+  calItem = it; $('#calWhat').textContent = `${it.who} · ${fmtDate(it.due)}, עם תזכורת ב־9 בבוקר`;
+  $('#calGoogle').href = gcalUrl(it); openDlg($('#calDlg'));
+}
+function calLogged(){ if (calItem) { addLog(calItem, 'נוספה ליומן'); save(); if (openId) renderDetail(); } }
+$('#calGoogle').addEventListener('click', () => { calLogged(); setTimeout(() => closeDlg($('#calDlg')), 300); });
+$('#calIcs').addEventListener('click', () => {
+  if (!calItem) return;
+  saveFile(`nekama-${calItem.due}.ics`, icsFor(calItem), 'text/calendar', 'קובץ היומן נשמר. פותחים אותו כדי להוסיף את האירוע');
+  calLogged(); closeDlg($('#calDlg'));
+});
+$('#calClose').addEventListener('click', () => closeDlg($('#calDlg')));
 
 /* ---------- actions ---------- */
 document.addEventListener('click', async e => {
   const t = e.target;
   if (t.closest('[data-close]')) { closeSheet('#' + t.closest('.sheet').id); return; }
   if (t.classList && t.classList.contains('sheet')) { closeSheet('#' + t.id); return; }
-  const go = t.closest('[data-go]'); if (go) { closeSheet('#detailSheet'); show(go.dataset.go); return; }
+  const go = t.closest('[data-go]'); if (go) { show(go.dataset.go, 'user'); return; }
   const act = t.closest('[data-act]');
   if (act) { if (act.dataset.act === 'new') newRevenge(); if (act.dataset.act === 'install') install(); return; }
+  const vl = t.closest('[data-villain]'); if (vl) { openVillainProfile(vl.dataset.villain); return; }
+  const vn = t.closest('[data-vnew]'); if (vn) { newRevenge(null, null, vn.dataset.vnew); return; }
+  const di = t.closest('[data-delidea]'); if (di) { const k = S.myIdeas.findIndex(i => i.id === di.dataset.delidea); if (k >= 0) { const [gone] = S.myIdeas.splice(k, 1); S.favIdeas = S.favIdeas.filter(x => x !== gone.text); save(); renderIdeas(); toast('הרעיון נמחק', () => { S.myIdeas.splice(k, 0, gone); save(); renderIdeas(); }); } return; }
+  const uf = t.closest('[data-unfav]'); if (uf) { S.favIdeas = S.favIdeas.filter(x => x !== uf.dataset.unfav); save(); renderIdeas(); updFav(); return; }
   const op = t.closest('[data-open]'); if (op) { openDetail(op.dataset.open); return; }
   const b = t.closest('[data-a]'); if (!b) return;
   const it = S.items.find(i => i.id === b.dataset.id); if (!it) return;
@@ -628,39 +983,87 @@ document.addEventListener('click', async e => {
   if (a === 'start') { it.status = 'active'; addLog(it, 'יצאה לדרך'); save(); renderAll(); ding(); toast('יוצאים לדרך. בשקט, בחיוך.'); }
   else if (a === 'done') {
     if (!await ask('לסגור את החשבון?', `הנקמה ב${it.who} בוצעה?`, 'בוצע')) return;
-    it.status = 'done'; it.closed = Date.now(); it.sample = false; addLog(it, 'בוצעה'); save(); renderAll(); ding(); pop('שולם!');
+    it.status = 'done'; it.closed = Date.now(); addLog(it, 'בוצעה'); save(); renderAll(); ding(); pop('שולם!');
   }
-  else if (a === 'forgive') { it.status = 'forgiven'; it.closed = Date.now(); it.sample = false; addLog(it, 'נמחלה'); save(); renderAll(); ding('forgive'); pop('נמחל!'); toast(`סלחת ל${it.who}. הנחה של 100%.`); }
+  else if (a === 'forgive') { it.status = 'forgiven'; it.closed = Date.now(); addLog(it, 'נמחלה'); save(); renderAll(); ding('forgive'); pop('נמחל!'); toast(`סלחת ל${it.who}. הנחה של 100%.`); }
   else if (a === 'reopen') { it.status = 'cooking'; delete it.closed; addLog(it, 'נפתחה מחדש'); save(); renderAll(); toast('החשבון נפתח מחדש'); }
-  else if (a === 'edit') { closeSheet('#detailSheet'); fillForm(it); openSheet('#formSheet'); }
+  else if (a === 'edit') { fillForm(it); showSheet('#formSheet'); }
+  else if (a === 'cal') openCal(it);
   else if (a === 'copy') copy(`${it.who}: ${it.sin}${it.plan ? '\nהתוכנית: ' + it.plan : ''}${it.due ? '\nמועד: ' + fmtDate(it.due) : ''}`, 'הועתק');
   else if (a === 'del') {
     const idx = S.items.indexOf(it); S.items.splice(idx, 1); closeSheet('#detailSheet'); save(); renderAll();
     toast('הנקמה נמחקה', () => { S.items.splice(idx, 0, it); save(); renderAll(); toast('חזרה'); });
   }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') ['#formSheet','#detailSheet'].forEach(s => { if (!$(s).hidden) closeSheet(s); }); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return; const top = layers[layers.length - 1]; if (top && SHEETS.includes(top.id)) closeSheet(top.id); });
 $('#toastB').addEventListener('click', () => { const f = undoFn; $('#toast').hidden = true; undoFn = null; if (f) f(); });
 $('#q').addEventListener('input', e => { query = e.target.value; renderList(); });
-$('#topSearch').addEventListener('click', () => { show('list'); $('#q').focus(); });
-$('#seg').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (!b) return; seg = b.dataset.s; $$('#seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#sort').hidden = seg === 'closed'; renderList(); });
+$('#topSearch').addEventListener('click', () => { show('list', 'user'); $('#q').focus(); });
+$('#allVillains').addEventListener('click', () => { setSeg('villains'); show('list', 'user'); });
+$('#seg').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (b) setSeg(b.dataset.s); });
 $('#sort').addEventListener('change', e => { sortBy = e.target.value; renderList(); });
 async function copy(text, ok){ try { await navigator.clipboard.writeText(text); toast(ok); } catch(e) { toast('ההעתקה לא עבדה כאן'); } }
 
 /* ---------- generator ---------- */
-$('#gcat').innerHTML = chipsHTML('gcat', [{id:'', name:'הפתיעי אותי'}, ...CATS], '');
+const SRC = [{id:'all', name:'כל הרעיונות'}, {id:'fav', name:'המועדפים'}, {id:'mine', name:'הרעיונות שלי'}];
+function ideaPool(src){
+  const mine = S.myIdeas.map(i => ({cat:i.cat, lvl:i.lvl, text:i.text, mine:true}));
+  if (src === 'mine') return mine;
+  const all = IDEAS.map(i => ({cat:i[0], lvl:i[1], text:i[2]})).concat(mine);
+  return src === 'fav' ? all.filter(i => S.favIdeas.includes(i.text)) : all;
+}
+function pickIdea(cat, lvl, src){
+  const all = ideaPool(src || 'all'); if (!all.length) return null;
+  let pool = all.filter(i => (!cat || i.cat === cat) && (!lvl || i.lvl === lvl)), suffix = '';
+  if (!pool.length) { pool = all.filter(i => !cat || i.cat === cat); if (lvl > 1 && !src) suffix = SUFFIX[lvl]; }
+  if (!pool.length) pool = all;
+  const fresh = pool.filter(i => !lastIdeas.includes(i.text));
+  if (fresh.length) pool = fresh;
+  const p = pool[Math.floor(Math.random() * pool.length)];
+  lastIdeas.push(p.text); if (lastIdeas.length > 30) lastIdeas.shift();
+  return Object.assign({}, p, {out: p.text + suffix});
+}
+const radio = n => (document.querySelector(`input[name=${n}]:checked`) || {}).value;
+function updFav(){ const on = !!genIdea && S.favIdeas.includes(genIdea.text); $('#gfav').setAttribute('aria-pressed', on); $('#gfav').textContent = on ? 'במועדפים' : 'למועדפים'; }
+function renderIdeas(){
+  const mine = S.myIdeas.map(i => `<div class="idea"><span>${esc(i.text)}<small>שלי · ${esc(catName(i.cat))} · ${esc(lvlName(i.lvl))}${S.favIdeas.includes(i.text) ? ' · מועדף' : ''}</small></span><button type="button" data-delidea="${esc(i.id)}">מחיקה</button></div>`);
+  const favs = S.favIdeas.filter(x => !S.myIdeas.some(i => i.text === x)).map(x => `<div class="idea"><span>${esc(x)}<small>מועדף</small></span><button type="button" data-unfav="${esc(x)}">הסרה</button></div>`);
+  $('#myIdeas').innerHTML = mine.concat(favs).join('') || '<div class="empty" style="padding:8px">רעיונות משלך ומועדפים יופיעו כאן</div>';
+  $('#myCount').textContent = mine.length + favs.length;
+  $('#ideaTotal').textContent = `במחולל יש ${IDEAS.length + S.myIdeas.length} רעיונות`;
+}
+$('#gcat').innerHTML = chipsHTML('gcat', [{id:'', name:'הפתעה'}, ...CATS], '');
 $('#glvl').innerHTML = chipsHTML('glvl', LVLS, 2);
+$('#gsrc').innerHTML = chipsHTML('gsrc', SRC, 'all');
+$('#ideaCat').innerHTML = CATS.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+$('#ideaLvl').innerHTML = LVLS.map(l => `<option value="${l.id}" ${l.id === 2 ? 'selected' : ''}>${esc(l.name)}</option>`).join('');
 $('#gbtn').addEventListener('click', () => {
-  const cat = (document.querySelector('input[name=gcat]:checked') || {}).value || '';
-  const lvl = +((document.querySelector('input[name=glvl]:checked') || {}).value || 2);
-  genText = pickIdea(cat, lvl); $('#gtext').textContent = genText;
-  $('#gsub').textContent = (cat ? catName(cat) + ' · ' : '') + LVLS.find(l => l.id === lvl).name;
-  $('#guse').disabled = false; $('#gcopy').disabled = false; ding();
+  const cat = radio('gcat') || '', lvl = +(radio('glvl') || 2), src = radio('gsrc') || 'all';
+  const p = pickIdea(cat, lvl, src === 'all' ? '' : src);
+  if (!p) { toast(src === 'fav' ? 'עוד אין מועדפים. מסמנים רעיון שאהבת ב"למועדפים"' : 'עוד אין רעיונות משלך. מוסיפים אותם למטה'); return; }
+  genIdea = p; genText = p.out; $('#gtext').textContent = genText;
+  $('#gsub').textContent = [catName(p.cat), lvlName(p.lvl), p.mine ? 'רעיון שלך' : ''].filter(Boolean).join(' · ');
+  $('#guse').disabled = false; $('#gcopy').disabled = false; $('#gfav').disabled = false; updFav(); ding();
 });
-$('#guse').addEventListener('click', () => { if (genText) newRevenge(genText, (document.querySelector('input[name=gcat]:checked') || {}).value); });
+$('#guse').addEventListener('click', () => { if (genText) newRevenge(genText, genIdea && genIdea.cat); });
 $('#gcopy').addEventListener('click', () => copy(genText, 'הועתק'));
+$('#gfav').addEventListener('click', () => {
+  if (!genIdea) return; const k = S.favIdeas.indexOf(genIdea.text);
+  if (k >= 0) { S.favIdeas.splice(k, 1); toast('הוסר מהמועדפים'); } else { S.favIdeas.push(genIdea.text); toast('נשמר במועדפים'); }
+  save(); updFav(); renderIdeas();
+});
+$('#ideaForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const text = $('#ideaText').value.trim().replace(/\s+/g, ' '), w = $('#ideaWarn');
+  if (text.length < 4) { w.textContent = 'כמה מילים לפחות, כדי שיהיה מה להגריל.'; w.hidden = false; return; }
+  if (isBad(text)) { w.textContent = 'רק נקמות קטנות ובלתי מזיקות. בלי אלימות, בלי איומים ובלי פרטים אישיים.'; w.hidden = false; return; }
+  if (ideaPool('all').some(i => i.text === text)) { w.textContent = 'הרעיון הזה כבר במחולל.'; w.hidden = false; return; }
+  w.hidden = true;
+  S.myIdeas.push({id:uid(), cat:$('#ideaCat').value, lvl:+$('#ideaLvl').value, text:text.slice(0, 200)});
+  $('#ideaText').value = ''; save(); renderIdeas(); toast('הרעיון נכנס למחולל');
+});
 
-/* ---------- settings & backup ---------- */
+/* ---------- settings, persistent storage ---------- */
 $('#sound').addEventListener('change', e => { S.sound = e.target.checked; save(); if (S.sound) ding(); });
 $('#vib').addEventListener('change', e => { S.vib = e.target.checked; save(); });
 $('#fun').addEventListener('change', e => { S.fun = e.target.checked; save(); pop('יופי!'); });
@@ -670,47 +1073,251 @@ $('#notif').addEventListener('change', async e => {
   let p = Notification.permission;
   try { if (p === 'default') p = await Notification.requestPermission(); } catch(err) { p = 'denied'; }
   S.notif = p === 'granted'; save(); renderSettings();
-  if (S.notif) { regPeriodic(); toast('אתן לך לדעת כשנקמה מוכנה להגשה'); checkDue(true); } else toast('לא קיבלתי הרשאה להתראות');
+  if (S.notif) { regPeriodic(); toast('אתן לך לדעת כשנקמה מוכנה להגשה'); checkDue(true); askPersist(); } else toast('לא קיבלתי הרשאה להתראות');
 });
 function maybeAskNotif(){ if (!S.notif && !S.askedNotif && 'Notification' in window && Notification.permission === 'default' && standalone()) { S.askedNotif = true; save(); toast('אפשר להפעיל תזכורות במסך ההגדרות'); } }
-function importData(txt){
-  try {
-    const d = JSON.parse(txt), items = Array.isArray(d) ? d : d.items; if (!Array.isArray(items)) throw 0;
-    S.items = items.filter(i => i && i.who && i.sin).map(i => ({
-      id:String(i.id || uid()), who:String(i.who).slice(0,40), sin:String(i.sin).slice(0,200), plan:String(i.plan || '').slice(0,240), notes:String(i.notes || '').slice(0,1000),
-      cat:CATS.some(c => c.id === i.cat) ? i.cat : 'work', insult:Math.min(10, Math.max(1, Math.round(+i.insult) || 5)),
-      due:/^\d{4}-\d{2}-\d{2}$/.test(i.due) ? i.due : '', status:STATUS[i.status] ? i.status : 'cooking',
-      created:+i.created || Date.now(), closed:+i.closed || undefined,
-      log:Array.isArray(i.log) ? i.log.filter(l => l && l.e).map(l => ({t:+l.t || Date.now(), e:String(l.e).slice(0,40)})) : [{t:Date.now(), e:'יובאה מגיבוי'}]
-    }));
-    save(); renderAll(); toast(`נטענו ${S.items.length} נקמות`);
-  } catch(e) { toast('הגיבוי הזה לא נראה תקין'); }
+async function persistInfo(){ try { if (!navigator.storage || !navigator.storage.persist) return 'unsupported'; return (await navigator.storage.persisted()) ? 'on' : 'off'; } catch(e) { return 'unsupported'; } }
+async function renderPersist(){
+  const st = await persistInfo();
+  $('#persistState').textContent = st === 'on' ? 'מופעלת. הדפדפן לא ימחק את הנקמות גם כשחסר מקום' :
+    st === 'off' ? 'עוד לא מופעלת. בלי זה הדפדפן עלול למחוק נתונים כשחסר לו מקום' : 'הדפדפן הזה לא תומך בזה, אז כדאי לגבות מדי פעם';
+  $('#persistBtn').hidden = st !== 'off';
 }
-const backupText = () => JSON.stringify({app:'heshbon-patuah', v:2, items:S.items});
-$('#bkCopy').addEventListener('click', () => copy(backupText(), 'הגיבוי הועתק'));
+async function askPersist(manual){
+  try {
+    if (!navigator.storage || !navigator.storage.persist) { if (manual) toast('הדפדפן הזה לא תומך בשמירה קבועה'); return; }
+    if (await navigator.storage.persisted()) { renderPersist(); return; }
+    const ok = await navigator.storage.persist(); S.persistAsked = true; save(); renderPersist();
+    if (manual) toast(ok ? 'השמירה הקבועה הופעלה' : 'הדפדפן עוד לא אישר. זה קורה בדרך כלל אחרי שמתקינים את האפליקציה');
+  } catch(e) {}
+}
+$('#persistBtn').addEventListener('click', () => askPersist(true));
+
+/* ---------- backup and transfer ---------- */
+const transferObj = () => ({app:'heshbon-patuah', v:3, items:S.items, myIdeas:S.myIdeas, favIdeas:S.favIdeas});
+const backupText = () => JSON.stringify(transferObj());
+const b64u = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = str => { const t = str.replace(/-/g, '+').replace(/_/g, '/'), s = atob(t + '='.repeat((4 - t.length % 4) % 4)); const a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
+const pipeBytes = async (bytes, ts) => new Uint8Array(await new Response(new Response(bytes).body.pipeThrough(ts)).arrayBuffer());
+async function packData(obj){
+  const raw = new TextEncoder().encode(JSON.stringify(obj));
+  try { if (window.CompressionStream) return '1.' + b64u(await pipeBytes(raw, new CompressionStream('deflate-raw'))); } catch(e) {}
+  return '0.' + b64u(raw);
+}
+async function unpackData(str){
+  const m = /^([01])\.([\w-]+)$/.exec(String(str).trim()); if (!m) throw new Error('format');
+  let bytes = unb64u(m[2]); if (m[1] === '1') bytes = await pipeBytes(bytes, new DecompressionStream('deflate-raw'));
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+async function parseBackup(txt){
+  txt = String(txt || '').trim(); const m = /#nk=([01]\.[\w-]+)/.exec(txt); if (m) txt = m[1];
+  return /^[01]\.[\w-]+$/.test(txt) ? unpackData(txt) : JSON.parse(txt);
+}
+function applyImport(d){
+  const items = Array.isArray(d) ? d : d && d.items; if (!Array.isArray(items)) throw new Error('items');
+  S.items = items.filter(i => i && i.who && i.sin && !i.sample).map(i => ({
+    id:String(i.id || uid()), who:String(i.who).slice(0,40), sin:String(i.sin).slice(0,200), plan:String(i.plan || '').slice(0,240), notes:String(i.notes || '').slice(0,1000),
+    cat:CATS.some(c => c.id === i.cat) ? i.cat : 'work', insult:Math.min(10, Math.max(1, Math.round(+i.insult) || 5)),
+    due:/^\d{4}-\d{2}-\d{2}$/.test(i.due) ? i.due : '', status:STATUS[i.status] ? i.status : 'cooking',
+    created:+i.created || Date.now(), closed:+i.closed || undefined,
+    log:Array.isArray(i.log) ? i.log.filter(l => l && l.e).map(l => ({t:+l.t || Date.now(), e:String(l.e).slice(0,40)})) : [{t:Date.now(), e:'יובאה מגיבוי'}]
+  }));
+  if (!Array.isArray(d) && Array.isArray(d.myIdeas)) S.myIdeas = d.myIdeas.filter(i => i && i.text).slice(0, 500).map(i => ({id:String(i.id || uid()), cat:CATS.some(c => c.id === i.cat) ? i.cat : 'chat', lvl:[1,2,3].includes(+i.lvl) ? +i.lvl : 2, text:String(i.text).slice(0,200)}));
+  if (!Array.isArray(d) && Array.isArray(d.favIdeas)) S.favIdeas = d.favIdeas.filter(x => typeof x === 'string').slice(0, 500).map(x => x.slice(0,200));
+  save(); renderAll(); toast(`נטענו ${S.items.length} נקמות`);
+}
+async function importData(txt){ try { applyImport(await parseBackup(txt)); } catch(e) { toast('הגיבוי הזה לא נראה תקין'); } }
 let DL = null;
 try { if (window.claude && window.claude.use) window.claude.use('downloads').then(x => { DL = x; }).catch(() => {}); } catch(e) {}
 const framed = (() => { try { return window.self !== window.top; } catch(e) { return true; } })();
-$('#bkSave').addEventListener('click', () => {
-  const name = `nekamot-${ymd(new Date())}.json`;
-  if (DL) { DL.save({filename:name, data:backupText()}).then(() => toast('קובץ הגיבוי נשמר')).catch(() => toast('הקובץ לא נשמר')); return; }
-  if (framed) { copy(backupText(), 'כאן אי אפשר לשמור קובץ, אז העתקתי את הגיבוי'); return; }
+function saveFile(name, data, type, ok, fallback){
+  if (DL) { DL.save({filename:name, data}).then(() => toast(ok)).catch(() => toast('הקובץ לא נשמר')); return; }
+  if (framed) { fallback ? fallback() : toast('בתצוגה המקדימה אי אפשר לשמור קובץ. באפליקציה המותקנת זה עובד'); return; }
   try {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([backupText()], {type:'application/json'}));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], {type}));
     a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    toast('קובץ הגיבוי נשמר');
-  } catch(e) { copy(backupText(), 'אי אפשר לשמור קובץ כאן, אז העתקתי את הגיבוי'); }
-});
-$('#bkLoad').addEventListener('click', async () => { const t = $('#bkText').value.trim(); if (!t) { toast('קודם מדביקים גיבוי'); return; } if (await ask('לטעון גיבוי?', 'הגיבוי יחליף את כל הנקמות שבמכשיר הזה.', 'להחליף')) importData(t); });
+    toast(ok);
+  } catch(e) { fallback ? fallback() : toast('הקובץ לא נשמר'); }
+}
+$('#bkCopy').addEventListener('click', () => copy(backupText(), 'הגיבוי הועתק'));
+$('#bkSave').addEventListener('click', () => saveFile(`heshbon-patuah-${ymd(new Date())}.json`, backupText(), 'application/json', 'קובץ הגיבוי נשמר', () => copy(backupText(), 'כאן אי אפשר לשמור קובץ, אז העתקתי את הגיבוי')));
+$('#bkLoad').addEventListener('click', async () => { const t = $('#bkText').value.trim(); if (!t) { toast('קודם מדביקים גיבוי'); return; } if (await ask('לטעון גיבוי?', 'הגיבוי יחליף את כל הנקמות שבמכשיר הזה.', 'להחליף')) { await importData(t); $('#bkText').value = ''; } });
 $('#bkFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = async () => { if (await ask('לטעון גיבוי?', 'הקובץ יחליף את כל הנקמות שבמכשיר הזה.', 'להחליף')) importData(String(r.result)); }; r.readAsText(f); e.target.value = ''; });
 $('#wipe').addEventListener('click', async () => { if (!await ask('למחוק הכל?', 'כל הנקמות יימחקו מהמכשיר הזה, ואין דרך להחזיר אותן בלי גיבוי.', 'למחוק הכל')) return; S.items = []; S.notified = {}; save(); renderAll(); toast('הכל נמחק. דף חדש.'); });
+
+/* QR encoder (byte mode, ECC L/M), compact. Returns {size, get(x,y)} */
+const QR = (() => {
+  const ECC = {L:[-1,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+               M:[-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28]};
+  const BLK = {L:[-1,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25],
+               M:[-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49]};
+  const FMT = {L:1, M:0};
+  const bit = (x, i) => ((x >>> i) & 1) !== 0;
+  const rawMods = v => { let r = (16*v + 128)*v + 64; if (v >= 2) { const n = Math.floor(v/7) + 2; r -= (25*n - 10)*n - 55; if (v >= 7) r -= 36; } return r; };
+  const dataCw = (v, e) => Math.floor(rawMods(v)/8) - ECC[e][v]*BLK[e][v];
+  const gmul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z & 255; };
+  function rsDiv(deg){ const r = new Array(deg).fill(0); r[deg-1] = 1; let root = 1;
+    for (let i = 0; i < deg; i++) { for (let j = 0; j < r.length; j++) { r[j] = gmul(r[j], root); if (j + 1 < r.length) r[j] ^= r[j+1]; } root = gmul(root, 2); } return r; }
+  function rsRem(data, div){ const r = div.map(() => 0);
+    for (const b of data) { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= gmul(c, f); }); } return r; }
+  const alignPos = v => { if (v === 1) return []; const n = Math.floor(v/7) + 2, size = v*4 + 17;
+    const step = Math.floor((v*8 + n*3 + 5) / (n*4 - 4)) * 2; const r = [6];
+    for (let p = size - 7; r.length < n; p -= step) r.splice(1, 0, p); return r; };
+
+  function encode(bytes, ecl){
+    ecl = ecl || 'M';
+    let v = 1; for (; v <= 40; v++) { const cc = v <= 9 ? 8 : 16; if (bytes.length < (1 << cc) && 4 + cc + bytes.length*8 <= dataCw(v, ecl)*8) break; }
+    if (v > 40) throw new Error('too long');
+    // bits
+    const bb = []; const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bb.push((val >>> i) & 1); };
+    put(4, 4); put(bytes.length, v <= 9 ? 8 : 16); for (const b of bytes) put(b, 8);
+    const cap = dataCw(v, ecl)*8; put(0, Math.min(4, cap - bb.length)); put(0, (8 - bb.length % 8) % 8);
+    for (let p = 0xEC; bb.length < cap; p ^= 0xEC ^ 0x11) put(p, 8);
+    const data = []; for (let i = 0; i < bb.length; i += 8) { let x = 0; for (let j = 0; j < 8; j++) x = (x << 1) | bb[i+j]; data.push(x); }
+    // ecc + interleave
+    const nb = BLK[ecl][v], el = ECC[ecl][v], raw = Math.floor(rawMods(v)/8), nShort = nb - raw % nb, shortLen = Math.floor(raw / nb);
+    const div = rsDiv(el), blocks = [];
+    for (let i = 0, k = 0; i < nb; i++) { const dat = data.slice(k, k + shortLen - el + (i < nShort ? 0 : 1)); k += dat.length;
+      const ecc = rsRem(dat, div); if (i < nShort) dat.push(0); blocks.push(dat.concat(ecc)); }
+    const cw = []; for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - el || j >= nShort) cw.push(b[i]); });
+    // matrix
+    const size = v*4 + 17, M = [], F = [];
+    for (let y = 0; y < size; y++) { M.push(new Array(size).fill(false)); F.push(new Array(size).fill(false)); }
+    const setF = (x, y, d) => { M[y][x] = d; F[y][x] = true; };
+    for (let i = 0; i < size; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+    const finder = (x, y) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const d = Math.max(Math.abs(dx), Math.abs(dy)), xx = x + dx, yy = y + dy;
+      if (xx >= 0 && xx < size && yy >= 0 && yy < size) setF(xx, yy, d !== 2 && d !== 4); } };
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    const ap = alignPos(v), na = ap.length;
+    for (let i = 0; i < na; i++) for (let j = 0; j < na; j++) { if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) continue;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) setF(ap[i] + dx, ap[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }
+    const drawFormat = mask => { const d = FMT[ecl] << 3 | mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+      const b = (d << 10 | r) ^ 0x5412;
+      for (let i = 0; i <= 5; i++) setF(8, i, bit(b, i));
+      setF(8, 7, bit(b, 6)); setF(8, 8, bit(b, 7)); setF(7, 8, bit(b, 8));
+      for (let i = 9; i < 15; i++) setF(14 - i, 8, bit(b, i));
+      for (let i = 0; i < 8; i++) setF(size - 1 - i, 8, bit(b, i));
+      for (let i = 8; i < 15; i++) setF(8, size - 15 + i, bit(b, i));
+      setF(8, size - 8, true); };
+    drawFormat(0);
+    if (v >= 7) { let r = v; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25); const b = v << 12 | r;
+      for (let i = 0; i < 18; i++) { const d = bit(b, i), a = size - 11 + i % 3, c = Math.floor(i / 3); setF(a, c, d); setF(c, a, d); } }
+    let i = 0;
+    for (let right = size - 1; right >= 1; right -= 2) { if (right === 6) right = 5;
+      for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++) { const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert;
+        if (!F[y][x] && i < cw.length*8) { M[y][x] = bit(cw[i >>> 3], 7 - (i & 7)); i++; } } }
+    const maskFn = [(x,y) => (x+y)%2===0, (x,y) => y%2===0, x => x%3===0, (x,y) => (x+y)%3===0, (x,y) => (Math.floor(x/3)+Math.floor(y/2))%2===0,
+      (x,y) => x*y%2 + x*y%3 === 0, (x,y) => (x*y%2 + x*y%3)%2===0, (x,y) => ((x+y)%2 + x*y%3)%2===0];
+    const applyMask = m => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!F[y][x] && maskFn[m](x, y)) M[y][x] = !M[y][x]; };
+    const penalty = () => { let p = 0, dark = 0;
+      for (let y = 0; y < size; y++) { let rc = M[y][0], rl = 1, cc = M[0][y], cl = 1;
+        for (let x = 1; x < size; x++) {
+          if (M[y][x] === rc) { rl++; if (rl === 5) p += 3; else if (rl > 5) p++; } else { rc = M[y][x]; rl = 1; }
+          if (M[x][y] === cc) { cl++; if (cl === 5) p += 3; else if (cl > 5) p++; } else { cc = M[x][y]; cl = 1; } } }
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { if (M[y][x]) dark++;
+        if (x < size - 1 && y < size - 1) { const c = M[y][x]; if (c === M[y][x+1] && c === M[y+1][x] && c === M[y+1][x+1]) p += 3; } }
+      return p + Math.floor(Math.abs(dark*20 - size*size*10) / (size*size)) * 10; };
+    let best = 0, bestP = Infinity;
+    for (let m = 0; m < 8; m++) { applyMask(m); drawFormat(m); const p = penalty(); if (p < bestP) { bestP = p; best = m; } applyMask(m); }
+    applyMask(best); drawFormat(best);
+    return {size, version: v, get: (x, y) => x >= 0 && y >= 0 && x < size && y < size && M[y][x]};
+  }
+  function svg(q, border){ border = border == null ? 4 : border; let d = '';
+    for (let y = 0; y < q.size; y++) for (let x = 0; x < q.size; x++) if (q.get(x, y)) d += `M${x + border},${y + border}h1v1h-1z`;
+    const n = q.size + border*2;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`; }
+  return {encode, svg};
+})();
+let qrTimer = 0, scanStream = null, scanParts = null;
+async function qrParts(){
+  const payload = await packData(transferObj());
+  const base = (!framed && /^https?:$/.test(location.protocol)) ? location.origin + location.pathname : APP_URL;
+  const url = base + '#nk=' + payload;
+  if (url.length <= 1800) return [url];
+  const id = uid().slice(-4), size = 900, n = Math.ceil(payload.length / size), parts = [];
+  for (let i = 0; i < n; i++) parts.push(`NK:${id}:${i + 1}:${n}:` + payload.slice(i * size, (i + 1) * size));
+  return parts;
+}
+async function showQR(){
+  if (!S.items.length && !S.myIdeas.length) { toast('עוד אין מה להעביר. החשבון ריק'); return; }
+  let parts, svgs;
+  try { parts = await qrParts(); svgs = parts.map(p => QR.svg(QR.encode(new TextEncoder().encode(p), 'L'), 4)); }
+  catch(e) { toast('יש יותר מדי נתונים לקוד. אפשר להעביר בגיבוי לקובץ'); return; }
+  let k = 0; const draw = () => { $('#qrBox').innerHTML = svgs[k]; $('#qrPart').textContent = `קוד ${k + 1} מתוך ${parts.length}`; };
+  $('#qrPart').hidden = parts.length < 2; draw(); clearInterval(qrTimer);
+  if (parts.length > 1) qrTimer = setInterval(() => { k = (k + 1) % parts.length; draw(); }, 1200);
+  $('#qrHow').textContent = parts.length === 1
+    ? 'בטלפון החדש פותחים את המצלמה וסורקים. הקישור פותח את חשבון פתוח וטוען את הנקמות. אפשר גם לסרוק מתוך האפליקציה: הגדרות > סריקת קוד.'
+    : 'יש הרבה נקמות, אז הן מחולקות לכמה קודים שמתחלפים לבד. בטלפון החדש פותחים את חשבון פתוח, הגדרות > סריקת קוד, ומחזיקים מול המסך עד שכל הקודים נקלטים. הסריקה הזו עובדת בכרום באנדרואיד. לאייפון עדיף גיבוי לקובץ.';
+  openDlg($('#qrDlg'));
+}
+$('#qrShow').addEventListener('click', showQR);
+$('#qrClose').addEventListener('click', () => closeDlg($('#qrDlg')));
+$('#qrDlg').addEventListener('close', () => clearInterval(qrTimer));
+
+function stopScan(){ if (scanStream) { try { scanStream.getTracks().forEach(t => t.stop()); } catch(e) {} scanStream = null; } }
+async function gotCode(raw){
+  const m = /#nk=([01]\.[\w-]+)/.exec(raw); if (m) { finishScan(m[1]); return true; }
+  const p = /^NK:(\w+):(\d+):(\d+):([\w.-]+)$/.exec(raw); if (!p) return false;
+  if (!scanParts || scanParts.id !== p[1]) scanParts = {id:p[1], n:+p[3], got:{}};
+  scanParts.got[p[2]] = p[4]; const have = Object.keys(scanParts.got).length;
+  $('#scanState').textContent = `נקלטו ${have} מתוך ${scanParts.n} קודים`;
+  if (have < scanParts.n) return false;
+  let s = ''; for (let i = 1; i <= scanParts.n; i++) s += scanParts.got[i];
+  finishScan(s); return true;
+}
+function finishScan(payload){ stopScan(); closeDlg($('#scanDlg')); setTimeout(() => receiveTransfer(payload), 120); }
+async function startScan(){
+  const st = $('#scanState'), v = $('#scanVideo'); scanParts = null;
+  st.textContent = 'מכוונים את המצלמה לקוד שבטלפון השני';
+  openDlg($('#scanDlg'));
+  if (!('BarcodeDetector' in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    v.hidden = true; st.textContent = 'הסורק שבתוך האפליקציה לא עובד בדפדפן הזה (למשל באייפון). אם יש קוד אחד, סורקים אותו במצלמה הרגילה של הטלפון. אם יש כמה קודים, עדיף גיבוי לקובץ.'; return;
+  }
+  v.hidden = false;
+  try {
+    const det = new BarcodeDetector({formats:['qr_code']});
+    scanStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}, audio:false});
+    v.srcObject = scanStream; await v.play();
+    const tick = async () => { if (!scanStream) return; try { for (const c of await det.detect(v)) if (await gotCode(c.rawValue)) return; } catch(e) {} setTimeout(tick, 180); };
+    tick();
+  } catch(e) { stopScan(); st.textContent = 'אין גישה למצלמה. צריך לאשר מצלמה בהגדרות הדפדפן.'; }
+}
+$('#qrScan').addEventListener('click', startScan);
+$('#scanClose').addEventListener('click', () => closeDlg($('#scanDlg')));
+$('#scanDlg').addEventListener('close', stopScan);
+async function receiveTransfer(payload){
+  let d; try { d = await unpackData(payload); if (!Array.isArray(d.items)) throw 0; } catch(e) { toast('הקוד לא נקרא כמו שצריך. אפשר לנסות שוב'); return; }
+  const n = d.items.length;
+  if (isIOS && !standalone()) {
+    if (await ask('הנקמות הגיעו לספארי', 'באייפון, האפליקציה שבמסך הבית שומרת נתונים בנפרד מספארי. מעתיקים כאן, פותחים את חשבון פתוח, ובהגדרות > גיבוי מדביקים ולוחצים "טעינת הטקסט".', 'העתקה')) copy(payload, 'הועתק. עכשיו מדביקים באפליקציה');
+    return;
+  }
+  const mine = S.items.length;
+  if (await ask('לקבל נקמות מטלפון אחר?', mine ? `${n} נקמות מהטלפון השני יחליפו את ${mine} הנקמות שיש כאן.` : `${n} נקמות יגיעו מהטלפון השני.`, 'לטעון')) {
+    try { applyImport(d); } catch(e) { toast('הגיבוי הזה לא נראה תקין'); }
+  }
+}
+
+/* ---------- share from WhatsApp ---------- */
+function fromShare(qs){
+  const parts = [qs.get('title'), qs.get('text'), qs.get('url')].map(x => (x || '').trim()).filter(Boolean);
+  if (!parts.length) { newRevenge(null, 'chat'); return; }
+  let text = [...new Set(parts)].join('\n'), who = '';
+  const m = /^\s*\[?\d{1,4}[./-]\d{1,2}[./-]\d{2,4},?\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:[AP]M)?\]?\s*-?\s*([^:\n]{1,30}):\s*([\s\S]+)$/i.exec(text);
+  if (m) { who = m[1].trim(); text = m[2].trim(); }
+  text = text.replace(/\d[\d\- ]{7,}\d/g, '…').replace(/\S+@[\w.-]+\.\w+/g, '…');
+  newRevenge(null, 'chat', who);
+  $('#fsin').value = text.length > 200 ? text.slice(0, 199) + '…' : text;
+  toast(who ? 'ההודעה הגיעה. נשאר לתכנן נקמה' : 'ההודעה הגיעה. נשאר לכתוב מי הנבל');
+}
 
 /* ---------- PWA: install, offline, reminders, badge ---------- */
 const standalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch(e) { return false; } };
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let SWR = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (!S.hideInstall) $('#installBanner').hidden = false; });
-window.addEventListener('appinstalled', () => { deferredInstall = null; $('#installBanner').hidden = true; toast('האפליקציה הותקנה'); renderSettings(); });
+window.addEventListener('appinstalled', () => { deferredInstall = null; $('#installBanner').hidden = true; toast('האפליקציה הותקנה'); renderSettings(); askPersist(); });
 async function install(){
   if (standalone()) { toast('האפליקציה כבר מותקנת'); return; }
   if (deferredInstall) { deferredInstall.prompt(); try { await deferredInstall.userChoice; } catch(e) {} deferredInstall = null; $('#installBanner').hidden = true; return; }
@@ -718,9 +1325,9 @@ async function install(){
     ? '<ol><li>פותחים את האפליקציה בספארי</li><li>לוחצים על כפתור השיתוף בתחתית המסך</li><li>בוחרים "הוספה למסך הבית"</li></ol>'
     : '<ol><li>פותחים את האפליקציה בכרום</li><li>לוחצים על שלוש הנקודות למעלה</li><li>בוחרים "התקנת אפליקציה" או "הוספה למסך הבית"</li></ol>';
   if (!SWR) $('#installHow').insertAdjacentHTML('beforeend', '<p style="color:var(--mute);font-size:14px;margin:10px 0 0">כאן זו תצוגה מקדימה. כדי להתקין צריך לפתוח את הגרסה המלאה מהכתובת שבה היא מאוחסנת.</p>');
-  try { $('#installDlg').showModal(); } catch(e) {}
+  openDlg($('#installDlg'));
 }
-$('#installClose').addEventListener('click', () => $('#installDlg').close());
+$('#installClose').addEventListener('click', () => closeDlg($('#installDlg')));
 
 function setBadge(){ try { const n = S.items.filter(isDue).length; if (navigator.setAppBadge) n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch(e) {} }
 async function syncSW(){
@@ -750,17 +1357,24 @@ let tipI = Math.floor(Math.random() * TIPS.length);
 const setTip = () => { $('#tip').textContent = TIPS[tipI % TIPS.length]; };
 $('#tipNext').addEventListener('click', () => { tipI++; setTip(); });
 $('#onbGo').addEventListener('click', () => { S.intro = true; save(); $('#onb').hidden = true; });
-window.addEventListener('hashchange', () => show(location.hash.slice(1), true));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderAll(); checkDue(); } });
 
 load(); setTip(); fillForm(); renderAll(); setBadge();
-const h0 = location.hash.slice(1), qs = new URLSearchParams(location.search);
-show(qs.get('view') || h0 || 'home', true);
+const qs = new URLSearchParams(location.search), h0 = location.hash.slice(1), transfer = /^nk=([01]\.[\w-]+)$/.exec(h0);
+const start = VIEWS[qs.get('view')] ? qs.get('view') : VIEWS[h0] ? h0 : 'home';
+try { history.replaceState(null, '', location.pathname + '#' + start); } catch(e) {}
+show(start, 'pop');
+if (!S.intro && !transfer) $('#onb').hidden = false;
+if (transfer) { S.intro = true; save(); }
 if (qs.get('open')) openDetail(qs.get('open'));
-if (qs.get('new')) newRevenge();
-if (!S.intro) $('#onb').hidden = false;
+else if (qs.get('share')) fromShare(qs);
+else if (qs.get('new')) newRevenge();
+if (transfer) receiveTransfer(transfer[1]);
+else if (removedSamples) toast('הנקמות לדוגמה נמחקו מהחשבון. מעכשיו רק שלך');
+if (standalone()) askPersist();
 checkDue();
 }
+
 </script>
 </body>
 </html>
