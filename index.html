@@ -199,6 +199,42 @@ dialog::backdrop{background:#081a1acc}
 dialog .dc{padding:22px;display:grid;gap:12px}
 dialog h2{font-size:24px}
 dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
+/* v2.5 */
+.quick{display:flex;gap:8px}
+.quick input{flex:1;min-width:0;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:10px 12px;font-size:16px}
+.quick .btn{flex:none}
+.tools{flex-wrap:wrap}
+.tools .seg{flex:1 1 100%!important}
+.tools select{flex:1}
+.cal{padding:12px}
+.calh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.calh small{display:block;color:var(--mute);font-size:13px}
+.calh .ib{background:var(--chip);border:0;color:var(--ink);width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
+.warn .link{font-weight:700;min-height:0;padding:0 4px}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calg .wd{text-align:center;font-size:12px;color:var(--mute);padding:2px 0}
+.cd{min-height:46px;border:0;border-radius:10px;background:var(--chip);color:var(--ink);display:grid;place-items:center;align-content:center;gap:3px;padding:4px 0;font-size:15px;font-variant-numeric:tabular-nums}
+.cd.out{visibility:hidden}
+.cd.today{box-shadow:inset 0 0 0 2px var(--brand);font-weight:700}
+.cd[aria-pressed=true]{background:var(--navy);color:#fff}
+.cd .dots{display:flex;gap:2px;min-height:6px}
+.cd .dots i{width:6px;height:6px;border-radius:50%;background:var(--blue)}
+.cd .dots i.hot{background:var(--red)}
+.cd .dots i.ok{background:var(--ok)}
+.cd[aria-pressed=true] .dots i{box-shadow:0 0 0 1px #fff}
+.calday{font-size:18px;margin:4px 2px 0}
+.daily{display:flex;gap:12px;align-items:center;background:var(--chip);border-radius:14px;padding:12px 14px}
+.daily > div{flex:1}
+.daily span,.daily small{display:block;font-size:13px;color:var(--mute)}
+.daily b{font-size:18px}
+.daily .btn{flex:none}
+.swl{display:flex;align-items:center;gap:12px;font-weight:500}
+.swl .grow{flex:1}
+.swl small{display:block;font-weight:400;color:var(--mute)}
+.bdgs{display:flex;flex-wrap:wrap;gap:8px}
+.bdg{border:2px dashed var(--line);background:none;color:var(--mute);border-radius:99px;min-height:38px;padding:4px 12px;font-size:14px}
+.bdg.on{border:2px solid var(--navy);background:var(--navy);color:#fff;font-weight:700}
+#chBtns{display:grid;gap:8px;max-height:52vh;overflow:auto}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pop span{opacity:1;transform:rotate(-8deg)}}
 </style>
 </head>
@@ -223,6 +259,13 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
       <div class="stripes"></div>
     </div>
     <div class="card">
+      <h3>בשורה אחת</h3>
+      <form class="quick" id="quickForm" novalidate>
+        <input type="text" id="quick" maxlength="200" placeholder="למשל: דני לא החזיר לי את המטען" aria-label="מי עשה מה, בשורה אחת" autocomplete="off">
+        <button class="btn pri" type="submit">לרשום</button>
+      </form>
+    </div>
+    <div class="card">
       <h3>להיום <span class="pill" id="todayCount">0</span></h3>
       <div class="rows" id="todayList"></div>
     </div>
@@ -237,6 +280,10 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
     <div class="card">
       <h3>מצב החשבון</h3>
       <div class="rc" id="receipt"></div>
+    </div>
+    <div class="card">
+      <h3>הישגים <span class="pill" id="badgeCount">0</span></h3>
+      <div class="bdgs" id="badges"></div>
     </div>
     <div class="card" style="background:var(--red);color:#fff">
       <h3 style="color:#fff">טיפ <button class="link" style="color:#fff" type="button" id="tipNext">עוד אחד</button></h3>
@@ -253,6 +300,7 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
         <button type="button" data-s="active" aria-pressed="false">בביצוע</button>
         <button type="button" data-s="closed" aria-pressed="false">סגורות</button>
         <button type="button" data-s="villains" aria-pressed="false">נבלים</button>
+        <button type="button" data-s="cal" aria-pressed="false">לוח</button>
       </div>
       <select id="sort" aria-label="מיון">
         <option value="due">לפי מועד</option>
@@ -282,6 +330,8 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
       <button class="btn navy" type="button" id="guse" disabled>לשמור עם נבל</button>
       <button class="btn" type="button" id="gfav" aria-pressed="false" disabled>למועדפים</button>
       <button class="btn" type="button" id="gcopy" disabled>העתקה</button>
+      <button class="btn" type="button" id="gsend" disabled>לשלוח לחבר</button>
+      <button class="btn" type="button" id="gnot" disabled>לא בשבילי</button>
     </div>
     <div class="card">
       <h3>הרעיונות שלי <span class="pill" id="myCount">0</span></h3>
@@ -333,10 +383,13 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
       <textarea class="notes" id="bkText" style="margin-top:10px" placeholder="או הדביקו כאן טקסט של גיבוי" aria-label="הדבקת גיבוי"></textarea>
       <button class="btn" type="button" id="bkLoad" style="margin-top:8px">טעינת הטקסט</button>
     </div>
+    <div class="card set" id="hiddenRow" hidden>
+      <div><div class="grow"><b>רעיונות שהסתרת</b><small id="hiddenState"></small></div><button class="btn" type="button" id="hiddenBack">להחזיר</button></div>
+    </div>
     <div class="card set">
       <div><div class="grow"><b>מחיקת כל הנתונים</b><small>כל הנקמות, הפתוחות והסגורות</small></div><button class="btn" type="button" id="wipe">מחיקה</button></div>
     </div>
-    <p style="text-align:center;color:var(--mute);font-size:13px;margin:0">חשבון פתוח · גרסה 2.4<br>לנקמות קטנוניות ובלתי מזיקות בלבד.</p>
+    <p style="text-align:center;color:var(--mute);font-size:13px;margin:0">חשבון פתוח · גרסה 2.5<br>לנקמות קטנוניות ובלתי מזיקות בלבד.</p>
   </section>
 </main>
 
@@ -373,7 +426,8 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
       </label>
       <button class="btn" type="button" id="suggest">הצעה לנקמה לפי מה שהוא עשה</button>
       <span class="hint" id="fsugHint" hidden></span>
-      <label class="fl">מועד הגשה<small>נקמה מגישים קרה. כמה ימים של המתנה עושים לה טוב.</small>
+      <label class="swl"><span class="grow">נקמה יומית<small>משהו קטן שעושים כל יום, עם רצף ימים</small></span><input type="checkbox" class="sw" id="fdaily"></label>
+      <label class="fl">מועד הגשה<small>נקמה מגישים קרה. המועד זז לפי רמת העלבון, ואפשר לשנות אותו.</small>
         <input type="date" id="fdue">
       </label>
       <div class="warn" id="fwarn" hidden></div>
@@ -418,6 +472,9 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
 
 <dialog id="confirm"><div class="dc"><h2 id="cTitle"></h2><p id="cText" style="margin:0"></p>
   <div class="btns"><button class="btn pri" type="button" id="cYes"></button><button class="btn" type="button" id="cNo">ביטול</button></div></div></dialog>
+
+<dialog id="choiceDlg"><div class="dc"><h2 id="chTitle"></h2><p id="chText" style="margin:0;color:var(--mute)"></p>
+  <div id="chBtns"></div><button class="btn" type="button" id="chNo">דילוג</button></div></dialog>
 
 <dialog id="installDlg"><div class="dc">
   <h2>התקנה על הטלפון</h2>
@@ -745,8 +802,8 @@ function themeOf(text){
 const TIPS = ['נקמה טובה מתבשלת לאט. מי שמחכה, מרוויח.','אם הנבל יודע שנקמת בו, זה לא נקמה. זה ויכוח.','לא כועסים. פותחים שורה בחשבון.','סליחה היא הנקמה הכי מרגיזה שיש. אף אחד לא יודע מה לעשות איתה.','נקמה טובה עולה פחות מקפה ומחזיקה יותר מחודש.','תמיד לרשום. אף פעם לא להשאיר ראיות.','כשתקועים בפקק, זה הזמן לתכנן.','מי שרושם, זוכר. מי שזוכר, לא חייב לנקום מיד.'];
 const BAD = [/להרביץ|להכות|מכות|לשרוף|הצתה|לפרוץ|סיסמ|לאיים|איום|להרוג|לרצוח|נשק|סכין|לגנוב|לשבור|להרעיל|רעל|לפרסם תמונ|תעודת זהות|ת\.ז|כתובת מגורים|לעקוב אחרי|לחשוף/, /\d[\d\- ]{7,}\d/, /@[\w.-]+\.\w/];
 
-let S = {items:[], sound:true, vib:true, fun:true, notif:false, intro:false, seeded:false, notified:{}, myIdeas:[], favIdeas:[]};
-let view = 'home', seg = 'open', sortBy = 'due', query = '', lastIdeas = [], genIdea = null, genText = '', toastTimer = 0, undoFn = null, openId = null, openVillain = null, deferredInstall = null, removedSamples = 0, calItem = null;
+let S = {items:[], sound:true, vib:true, fun:true, notif:false, intro:false, seeded:false, notified:{}, myIdeas:[], favIdeas:[], hiddenIdeas:[], badgesSeen:null};
+let view = 'home', seg = 'open', sortBy = 'due', query = '', lastIdeas = [], genIdea = null, genText = '', toastTimer = 0, undoFn = null, openId = null, openVillain = null, deferredInstall = null, removedSamples = 0, calItem = null, dueTouched = false, dailyTouched = false, calMonth = null, calDay = '';
 
 /* ---------- storage ---------- */
 function load(){
@@ -761,6 +818,8 @@ function load(){
   if (!S.notified || typeof S.notified !== 'object') S.notified = {};
   if (!Array.isArray(S.myIdeas)) S.myIdeas = [];
   if (!Array.isArray(S.favIdeas)) S.favIdeas = [];
+  if (!Array.isArray(S.hiddenIdeas)) S.hiddenIdeas = [];
+  if (!Array.isArray(S.badgesSeen)) S.badgesSeen = null;
   S.items.forEach(i => { if (!Array.isArray(i.log)) i.log = [{t:i.created || Date.now(), e:'נרשמה'}]; });
   const before = S.items.length; S.items = S.items.filter(i => !i.sample); removedSamples = before - S.items.length;
   if (removedSamples || !S.seeded) { S.seeded = true; save(); }
@@ -823,6 +882,19 @@ function ask(title, text, yes){
   });
 }
 
+function choose(title, text, opts){
+  return new Promise(res => {
+    const d = $('#choiceDlg'); $('#chTitle').textContent = title; $('#chText').textContent = text; $('#chText').hidden = !text;
+    $('#chBtns').innerHTML = opts.map(o => `<button class="btn ${o.cls || ''}" type="button" data-ch="${esc(o.v)}">${esc(o.label)}</button>`).join('');
+    let settled = false; const done = v => { if (settled) return; settled = true; closeDlg(d); res(v); };
+    $('#chBtns').onclick = e => { const b = e.target.closest('[data-ch]'); if (b) done(b.dataset.ch); };
+    $('#chNo').onclick = () => done(null);
+    d.oncancel = e => { e.preventDefault(); done(null); };
+    d.onclose = () => done(null);
+    if (!openDlg(d)) { settled = true; res(null); }
+  });
+}
+
 /* ---------- logic ---------- */
 const temp = it => Math.max(4, Math.round(90 - Math.max(0, (Date.now() - (it.created || Date.now())) / DAY) * 9));
 const tempWord = t => t > 60 ? 'רותחת' : t > 30 ? 'מתקררת' : t > 10 ? 'כמעט מוכנה' : 'קרה ומוכנה';
@@ -830,6 +902,23 @@ const isOpen = i => i.status === 'cooking' || i.status === 'active';
 const isDue = i => isOpen(i) && i.due && parseYmd(i.due) <= today();
 const isBad = (...t) => { const s = t.join(' '); return BAD.some(r => r.test(s)); };
 function addLog(it, e){ (it.log = it.log || []).push({t:Date.now(), e}); }
+const OUTCOME = {noticed:'הוא שם לב', missed:'הוא לא שם לב', sorry:'הוא התנצל'};
+const dueDays = v => v <= 2 ? 1 : v <= 4 ? 2 : v <= 6 ? 3 : v <= 8 ? 7 : 14;
+const dueFor = v => ymd(new Date(today().getTime() + dueDays(v) * DAY));
+const isDaily = i => !!i.daily && isOpen(i);
+const doneToday = i => Array.isArray(i.days) && i.days.includes(ymd(today()));
+const needsDay = i => isDaily(i) && !doneToday(i);
+function streak(it){
+  const set = new Set(it.days || []); let d = today(); if (!set.has(ymd(d))) d = new Date(d.getTime() - DAY);
+  let n = 0; while (set.has(ymd(d))) { n++; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1); }
+  return n;
+}
+function bestStreak(it){
+  const days = [...new Set(it.days || [])].sort(); let best = 0, run = 0, prev = null;
+  for (const s of days) { const d = parseYmd(s); run = prev && Math.round((d - prev) / DAY) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = d; }
+  return best;
+}
+const dailyText = s => /כל יום|כל בוקר|כל ערב|יום יום|יומיומ|מדי יום/.test(String(s || ''));
 
 /* ---------- villains ---------- */
 const vkey = s => String(s || '').trim().replace(/\s+/g, ' ');
@@ -844,6 +933,7 @@ function villains(exceptId){
   }
   return [...m.values()];
 }
+const vnorm = s => vkey(s).replace(/['"״׳.,]/g, '').replace(/^ה(?=\S{2})/, '').toLowerCase();
 const repeatTag = v => v.items.length >= 5 ? 'עבריין סדרתי' : v.items.length >= 2 ? 'עבריין חוזר' : '';
 function villainRow(v){
   const tag = repeatTag(v);
@@ -856,38 +946,41 @@ function villainRow(v){
 
 function rowHTML(it, quick){
   const due = it.due && isOpen(it) ? `<span class="pill ${isDue(it) ? 'hot' : ''}">${esc(fmtDate(it.due))}</span>` : '';
+  const sk = isDaily(it) ? `<span class="pill ${doneToday(it) ? 'ok' : ''}">רצף ${streak(it)}</span>` : '';
   const st = it.status === 'done' ? '<span class="pill ok">בוצעה</span>' : it.status === 'forgiven' ? '<span class="pill blue">נמחלה</span>' : it.status === 'active' ? '<span class="pill">בביצוע</span>' : '';
   return `<div style="display:flex;gap:8px;align-items:center">
     <button class="row" type="button" data-open="${it.id}" style="flex:1">
       <span class="av ${it.insult >= 8 ? 'hot' : ''}" aria-hidden="true">${esc(initial(it.who))}</span>
       <span style="display:grid;min-width:0"><span class="t">${esc(it.who)}</span><span class="s">${esc(it.plan || it.sin)}</span></span>
-      <span class="e">${due}${st}<span>${it.insult}/10</span></span>
+      <span class="e">${sk || due}${st}<span>${it.insult}/10</span></span>
     </button>
-    ${quick ? `<button class="qk" type="button" data-a="done" data-id="${it.id}" aria-label="סימון ${esc(it.who)} כבוצעה"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5 9-10"/></svg></button>` : ''}
+    ${quick && needsDay(it) ? `<button class="qk" type="button" data-a="day" data-id="${it.id}" aria-label="סימון ${esc(it.who)}: עשיתי היום"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5 9-10"/></svg></button>` : quick ? `<button class="qk" type="button" data-a="done" data-id="${it.id}" aria-label="סימון ${esc(it.who)} כבוצעה"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m5 12 5 5 9-10"/></svg></button>` : ''}
   </div>`;
 }
 
 function renderHome(){
   const h = new Date().getHours();
   $('#greet').textContent = (h >= 5 && h < 12 ? 'בוקר טוב' : h >= 5 && h < 17 ? 'צהריים טובים' : h >= 5 && h < 22 ? 'ערב טוב' : 'לילה טוב');
-  const open = S.items.filter(isOpen), due = open.filter(isDue).sort((a,b) => a.due.localeCompare(b.due));
+  const open = S.items.filter(isOpen), due = open.filter(i => isDue(i) || needsDay(i)).sort((a,b) => (a.due || '9').localeCompare(b.due || '9'));
   $('#heroLine').textContent = due.length ? `${due.length === 1 ? 'נקמה אחת מחכה' : due.length + ' נקמות מחכות'} להיום.` : open.length ? 'אין משהו להיום. הנקמות מתקררות יפה.' : 'החשבון נקי. אף אחד לא עצבן אותך? מוזר.';
   const n = s => S.items.filter(i => i.status === s).length;
   $('#heroStats').innerHTML = `<div><b>${open.length}</b><span>פתוחות</span></div><div><b>${n('done')}</b><span>בוצעו</span></div><div><b>${n('forgiven')}</b><span>נמחלו</span></div>`;
   $('#todayCount').textContent = due.length;
   $('#todayList').innerHTML = due.length ? due.map(i => rowHTML(i, true)).join('') : '<div class="empty" style="padding:10px">אין נקמות להיום</div>';
-  const cook = open.filter(i => !isDue(i)).sort((a,b) => (a.due || '9').localeCompare(b.due || '9')).slice(0,3);
+  const cook = open.filter(i => !due.includes(i)).sort((a,b) => (a.due || '9').localeCompare(b.due || '9')).slice(0,3);
   $('#cookList').innerHTML = cook.length ? cook.map(i => rowHTML(i)).join('') : `<div class="empty" style="padding:10px">שום דבר לא מתבשל.<br><br><button class="btn pri" type="button" data-act="new">נקמה חדשה</button></div>`;
   const top = villains().filter(v => v.debt > 0).sort((a,b) => b.debt - a.debt || b.items.length - a.items.length).slice(0,3);
   $('#topVillainsCard').hidden = !top.length;
   $('#topVillains').innerHTML = top.map(villainRow).join('');
   const pts = open.reduce((s,i) => s + (+i.insult || 0), 0), oldest = open.slice().sort((a,b) => (a.created || 0) - (b.created || 0))[0];
   const age = oldest ? Math.max(0, Math.round((today().getTime() - new Date(oldest.created || Date.now()).setHours(0,0,0,0)) / DAY)) : 0;
+  renderBadges();
   $('#receipt').innerHTML = `<div><span>שורות פתוחות</span><b>${open.length}</b></div><div><span>הכי ותיקה</span><span>${oldest ? esc(oldest.who) + ' · ' + (age === 0 ? 'מהיום' : age === 1 ? 'מאתמול' : 'לפני ' + age + ' ימים') : 'אין'}</span></div><div class="sum"><span>נקודות עלבון פתוחות</span><span>${pts}</span></div>`;
 }
 
 function renderList(){
   const q = query.trim();
+  if (seg === 'cal') { renderCal(q); return; }
   if (seg === 'villains') {
     let vs = villains(); if (q) vs = vs.filter(v => v.name.includes(q));
     vs.sort((a,b) => b.debt - a.debt || b.items.length - a.items.length || a.name.localeCompare(b.name, 'he'));
@@ -903,7 +996,30 @@ function renderList(){
     seg === 'closed' ? '<div class="empty"><span class="disp">עוד אין חשבונות סגורים</span>נקמה שבוצעה או נמחלה מגיעה לכאן</div>' :
     '<div class="empty"><span class="disp">החשבון נקי</span><br><button class="btn pri" type="button" data-act="new">נקמה חדשה</button></div>';
 }
-function setSeg(s){ seg = s; $$('#seg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.s === s)); $('#sort').hidden = s === 'closed' || s === 'villains'; renderList(); }
+function setSeg(s){ seg = s; $$('#seg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.s === s)); $('#sort').hidden = s === 'closed' || s === 'villains' || s === 'cal'; renderList(); }
+const WD = ['א','ב','ג','ד','ה','ו','ש'];
+function renderCal(q){
+  const t0 = today(); if (!calMonth) calMonth = new Date(t0.getFullYear(), t0.getMonth(), 1); if (!calDay) calDay = ymd(t0);
+  let a = S.items.filter(i => i.due); if (q) a = a.filter(i => (i.who + ' ' + i.sin + ' ' + (i.plan || '')).includes(q));
+  const by = {}; a.forEach(i => (by[i.due] = by[i.due] || []).push(i));
+  const y = calMonth.getFullYear(), m = calMonth.getMonth(), first = new Date(y, m, 1).getDay(), n = new Date(y, m + 1, 0).getDate(), tk = ymd(t0);
+  let cells = WD.map(w => `<span class="wd">${w}</span>`).join('') + '<span class="cd out"></span>'.repeat(first);
+  for (let d = 1; d <= n; d++) {
+    const k = ymd(new Date(y, m, d)), its = by[k] || [];
+    const dots = its.slice(0, 4).map(i => `<i class="${!isOpen(i) ? 'ok' : k <= tk ? 'hot' : ''}"></i>`).join('');
+    cells += `<button type="button" class="cd${k === tk ? ' today' : ''}" data-day="${k}" aria-pressed="${k === calDay}" aria-label="${d}${its.length ? ', ' + (its.length === 1 ? 'נקמה אחת' : its.length + ' נקמות') : ''}"><span>${d}</span><span class="dots">${dots}</span></button>`;
+  }
+  const sel = (by[calDay] || []).slice().sort((x, z) => isOpen(z) - isOpen(x));
+  const label = calDay ? parseYmd(calDay).toLocaleDateString('he-IL', {weekday:'long', day:'numeric', month:'long'}) : '';
+  const cnt = a.filter(i => i.due.startsWith(`${y}-${String(m + 1).padStart(2, '0')}`) && isOpen(i)).length;
+  $('#list').innerHTML = `<div class="card cal">
+      <div class="calh"><button class="ib" type="button" data-cm="-1" aria-label="החודש הקודם"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></button>
+      <div style="text-align:center"><b>${esc(calMonth.toLocaleDateString('he-IL', {month:'long', year:'numeric'}))}</b><small>${cnt ? (cnt === 1 ? 'נקמה פתוחה אחת החודש' : cnt + ' נקמות פתוחות החודש') : 'אין נקמות פתוחות החודש'}</small></div>
+      <button class="ib" type="button" data-cm="1" aria-label="החודש הבא"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 6-6 6 6 6"/></svg></button></div>
+      <div class="calg">${cells}</div></div>
+    <h3 class="calday">${esc(label)}</h3>
+    ${sel.length ? sel.map(i => rowHTML(i, isOpen(i))).join('') : '<div class="empty" style="padding:10px">אין נקמות ביום הזה</div>'}`;
+}
 
 function renderDetail(){
   const it = S.items.find(i => i.id === openId); if (!it) { closeSheet('#detailSheet'); return; }
@@ -913,11 +1029,14 @@ function renderDetail(){
       <div><h2 id="dWho">${esc(it.who)}</h2><div style="color:var(--mute)">${esc(it.sin)}</div>
       ${v ? `<button class="link" type="button" data-villain="${esc(v.name)}">כל החשבון של ${esc(v.name)}${v.items.length > 1 ? ` · ${v.items.length} נקמות` : ''}</button>${tag ? ` <span class="pill hot">${tag}</span>` : ''}` : ''}</div></div>
     ${it.plan ? `<div class="plan"><b>התוכנית</b><br>${esc(it.plan)}</div>` : ''}
+    ${isDaily(it) ? `<div class="daily"><div><span>נקמה יומית</span><b>רצף של ${streak(it) === 1 ? 'יום אחד' : streak(it) + ' ימים'}</b><small>${doneToday(it) ? 'סומן להיום. נתראה מחר.' : 'עוד לא סומן היום'}</small></div>
+      <button class="btn ${doneToday(it) ? '' : 'pri'}" type="button" data-a="day" data-id="${it.id}" ${doneToday(it) ? 'disabled' : ''}>${doneToday(it) ? 'סומן היום' : 'עשיתי היום'}</button></div>` : ''}
     <div class="kv">
       <div><span>מצב</span><b>${esc(STATUS[it.status])}</b></div>
       <div><span>מועד הגשה</span><b>${it.due ? esc(fmtDate(it.due)) : 'לא נקבע'}</b></div>
       <div><span>רמת עלבון</span><b>${it.insult}/10 · ${esc(INSULT[it.insult])}</b></div>
       <div><span>זירה</span><b>${esc(catName(it.cat))}</b></div>
+      ${it.status === 'done' ? `<div style="grid-column:1/-1"><span>איך זה נגמר</span><b>${it.outcome ? esc(OUTCOME[it.outcome]) : `<button class="link" type="button" data-a="outcome" data-id="${it.id}">לרשום איך הוא הגיב</button>`}</b></div>` : ''}
       ${open ? `<div style="grid-column:1/-1"><span>טמפרטורת הנקמה</span><b>${t}° · ${tempWord(t)}</b><div class="meter"><i style="width:${t}%"></i></div></div>` : ''}
     </div>
     <div class="btns">${open ? `
@@ -941,6 +1060,9 @@ function renderVillain(){
   const v = villains().find(x => x.name === openVillain); if (!v) { closeSheet('#villainSheet'); return; }
   const tag = repeatTag(v), first = Math.min(...v.items.map(i => i.created || Date.now()));
   const items = v.items.slice().sort((a,b) => (isOpen(b) - isOpen(a)) || (b.created || 0) - (a.created || 0));
+  const oc = {}; v.items.forEach(i => { if (i.outcome) oc[i.outcome] = (oc[i.outcome] || 0) + 1; });
+  const ocText = Object.keys(OUTCOME).filter(k => oc[k]).map(k => `${OUTCOME[k]}: ${oc[k]}`).join(' · ');
+  const others = villains().filter(x => x.name !== v.name), twin = others.find(x => vnorm(x.name) === vnorm(v.name));
   $('#villain').innerHTML = `
     <div class="dt-top"><span class="av ${v.debt >= 15 ? 'hot' : ''}" aria-hidden="true">${esc(initial(v.name))}</span>
       <div><h2 id="vName">${esc(v.name)}</h2><div style="color:var(--mute)">בחשבון מאז ${esc(new Date(first).toLocaleDateString('he-IL', {day:'numeric', month:'short', year:'numeric'}))}</div>
@@ -952,8 +1074,11 @@ function renderVillain(){
       <div><span>בוצעו</span><b>${v.done}</b></div>
       <div><span>נמחלו</span><b>${v.forgiven}</b></div>
       <div style="grid-column:1/-1"><span>כל העלבונות, מאז ומעולם</span><b>${v.total} נקודות</b></div>
+      ${ocText ? `<div style="grid-column:1/-1"><span>איך הוא מגיב לנקמות</span><b>${esc(ocText)}</b></div>` : ''}
     </div>
+    ${twin ? `<div class="warn" style="border-color:var(--brand);background:var(--chip)">אולי ${esc(twin.name)} הוא אותו נבל? <button class="link" type="button" data-vmerge="${esc(v.name)}" data-to="${esc(twin.name)}">לאחד</button></div>` : ''}
     <button class="btn pri wide" type="button" data-vnew="${esc(v.name)}">עוד שורה בחשבון הזה</button>
+    ${others.length ? `<button class="btn wide" type="button" data-vmerge="${esc(v.name)}">איחוד עם נבל אחר</button>` : ''}
     <div class="rows">${items.map(i => rowHTML(i)).join('')}</div>`;
 }
 
@@ -963,11 +1088,13 @@ function renderSettings(){
   $('#notif').checked = S.notif && perm === 'granted';
   $('#notifState').textContent = perm === 'unsupported' ? 'הדפדפן הזה לא תומך בהתראות. אחרי התקנה זה בדרך כלל עובד.' :
     perm === 'denied' ? 'ההתראות חסומות בהגדרות הדפדפן' : 'התראה כשמגיע מועד ההגשה של נקמה';
+  const hn = S.hiddenIdeas.length; $('#hiddenRow').hidden = !hn;
+  $('#hiddenState').textContent = hn === 1 ? 'רעיון אחד לא יוצע שוב' : `${hn} רעיונות לא יוצעו שוב`;
   $('#installState').textContent = standalone() ? 'מותקנת במכשיר הזה' : 'אייקון במסך הבית, מסך מלא ועבודה בלי אינטרנט';
   renderPersist();
 }
 
-function renderAll(){ renderHome(); renderList(); renderSettings(); renderIdeas();
+function renderAll(){ renderHome(); renderList(); renderSettings(); renderIdeas(); checkBadges();
   if (openId && !$('#detailSheet').hidden) renderDetail();
   if (openVillain && !$('#villainSheet').hidden) renderVillain(); }
 
@@ -1013,14 +1140,15 @@ const chipsHTML = (name, arr, checked) => arr.map(c => `<label><input type="radi
 function fillForm(it){
   $('#fid').value = it ? it.id : ''; $('#fwho').value = it ? it.who : ''; $('#fsin').value = it ? it.sin : '';
   $('#fins').value = it ? it.insult : 5; $('#fplan').value = it ? (it.plan || '') : '';
-  $('#fsugHint').hidden = true;
-  $('#fdue').value = it ? (it.due || '') : ymd(new Date(today().getTime() + 3*DAY));
+  $('#fsugHint').hidden = true; dueTouched = !!it; dailyTouched = !!it;
+  $('#fdaily').checked = !!(it && it.daily);
+  $('#fdue').value = it ? (it.due || '') : dueFor(5);
   $('#fcat').innerHTML = chipsHTML('cat', CATS, it ? it.cat : 'work');
   $('#fwarn').hidden = true; $('#formTitle').textContent = it ? 'עריכת נקמה' : 'נקמה חדשה'; $('#fsave').textContent = it ? 'שמירה' : 'לרשום בחשבון';
   $('#villains').innerHTML = villains().map(v => `<option value="${esc(v.name)}">`).join('');
   updIns(); updWhoHint();
 }
-function updIns(){ const v = +$('#fins').value; $('#finsOut').textContent = v; $('#finsLbl').textContent = INSULT[v]; }
+function updIns(){ const v = +$('#fins').value; $('#finsOut').textContent = v; $('#finsLbl').textContent = INSULT[v]; if (!dueTouched) $('#fdue').value = dueFor(v); }
 function updWhoHint(){
   const v = villains($('#fid').value).find(x => x.name === vkey($('#fwho').value)), n = v ? v.items.length : 0;
   $('#fwhoHint').textContent = !n ? '' : n === 1 ? 'שוב הוא? יש לו כבר נקמה אחת בחשבון' : `שוב הוא? יש לו כבר ${n} נקמות בחשבון`;
@@ -1037,7 +1165,9 @@ $('#form').addEventListener('submit', e => {
   if (!who || !sin) { w.textContent = 'חסר משהו: מי הנבל ומה הוא עשה.'; w.hidden = false; return; }
   if (isBad(who, sin, plan)) { w.textContent = 'וואלה, זה כבר לא נקמה קטנונית, זה תיק. בלי אלימות, בלי איומים ובלי פרטים אישיים כמו טלפון, מייל או כתובת.'; w.hidden = false; return; }
   const cat = (document.querySelector('input[name=cat]:checked') || {}).value || 'work', id = $('#fid').value;
-  const data = {who, sin, plan, cat, insult:+$('#fins').value, due:$('#fdue').value};
+  const data = {who, sin, plan, cat, insult:+$('#fins').value, due:$('#fdue').value, daily:$('#fdaily').checked};
+  if (data.daily && id) { const old = S.items.find(i => i.id === id); if (old && !old.daily) data.days = []; }
+  if (data.daily && !id) data.days = [];
   if (id) { const it = S.items.find(i => i.id === id); if (it) { Object.assign(it, data); addLog(it, 'נערכה'); } toast('נשמר'); }
   else { S.items.push(Object.assign({id:uid(), status:'cooking', created:Date.now(), log:[{t:Date.now(), e:'נרשמה'}]}, data)); ding(); pop('נרשם!'); }
   save(); closeSheet('#formSheet'); renderAll();
@@ -1046,10 +1176,48 @@ $('#form').addEventListener('submit', e => {
 });
 $('#fins').addEventListener('input', updIns);
 $('#fwho').addEventListener('input', updWhoHint);
-$('#suggest').addEventListener('click', () => {
-  const cat = (document.querySelector('input[name=cat]:checked') || {}).value, v = +$('#fins').value, sin = $('#fsin').value.trim(), th = themeOf(sin);
-  const p = pickIdea(cat, v >= 8 ? 3 : v >= 4 ? 2 : 1, '', th && th.id); if (p) $('#fplan').value = p.out;
-  const h = $('#fsugHint'); h.textContent = th ? `מתאים למה שהוא עשה: ${th.name}` : sin ? 'לא זיהיתי מה הוא עשה, אז זו הצעה לפי הזירה' : 'כשכותבים מה הוא עשה, ההצעה מתאימה לזה'; h.hidden = false;
+$('#fdue').addEventListener('input', () => { dueTouched = true; });
+$('#fdaily').addEventListener('change', () => { dailyTouched = true; });
+$('#fplan').addEventListener('input', () => { if (!dailyTouched) $('#fdaily').checked = dailyText($('#fplan').value); });
+function repeats(who, theme, exceptId){
+  if (!who || !theme) return 0;
+  const v = villains(exceptId).find(x => x.name === vkey(who));
+  return v ? v.items.filter(i => (themeOf(i.sin) || {}).id === theme).length : 0;
+}
+function suggestPlan(){
+  const cat = (document.querySelector('input[name=cat]:checked') || {}).value, v = +$('#fins').value, sin = $('#fsin').value.trim(), th = themeOf(sin), who = vkey($('#fwho').value);
+  const base = v >= 8 ? 3 : v >= 4 ? 2 : 1, n = th ? repeats(who, th.id, $('#fid').value) : 0, lvl = n ? Math.min(3, base + 1) : base;
+  const p = pickIdea(cat, lvl, '', th && th.id); if (p) { $('#fplan').value = p.out; if (!dailyTouched) $('#fdaily').checked = dailyText(p.out); }
+  const h = $('#fsugHint');
+  h.textContent = n ? `${who} כבר עשה את זה ${n === 1 ? 'פעם אחת' : n + ' פעמים'} (${th.name}). ${lvl > base ? 'ההצעה עלתה רמה.' : 'ההצעה כבר ברמה הכי קטנונית.'}` :
+    th ? `מתאים למה שהוא עשה: ${th.name}` : sin ? 'לא זיהיתי מה הוא עשה, אז זו הצעה לפי הזירה' : 'כשכותבים מה הוא עשה, ההצעה מתאימה לזה';
+  h.hidden = false;
+}
+$('#suggest').addEventListener('click', suggestPlan);
+
+/* ---------- one-line entry ---------- */
+const QSTOP = /(^|\s)(לא|שוב|עוד פעם|אף פעם|תמיד|כבר|היום|אתמול|הבוקר|הערב|בדיוק)(?=\s|$)/;
+function parseQuick(text){
+  const t = String(text || '').trim().replace(/\s+/g, ' '); if (!t) return null;
+  const names = villains().map(v => v.name).sort((a,b) => b.length - a.length);
+  const known = names.find(n => t === n || t.startsWith(n + ' '));
+  if (known) return {who:known, sin:t.slice(known.length).trim() || t};
+  let cut = -1;
+  const m = QSTOP.exec(t); if (m && m.index > 0) cut = m.index + m[1].length;
+  for (const th of THEMES) { const k = t.search(new RegExp(th.re.source)); if (k > 0 && (cut < 0 || k < cut)) cut = k; }
+  if (cut > 0) { let who = t.slice(0, cut).trim(); const words = who.split(' ');
+    if (words.length > 1 && /^ש/.test(words[words.length - 1]) && !/^של(י|ו|ה|נו|כם|הם|הן)$/.test(words[words.length - 1])) { cut -= words.pop().length + 1; who = words.join(' '); }
+    if (who && who.split(' ').length <= 4) return {who:who.slice(0, 40), sin:t.slice(cut).trim()}; }
+  const sp = t.indexOf(' ');
+  return sp > 0 ? {who:t.slice(0, sp), sin:t.slice(sp + 1)} : {who:t.slice(0, 40), sin:''};
+}
+$('#quickForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const r = parseQuick($('#quick').value); if (!r) { $('#quick').focus(); return; }
+  const th = themeOf(r.sin);
+  newRevenge(null, th && th.cat, r.who, r.sin);
+  if (r.sin) suggestPlan();
+  $('#quick').value = '';
 });
 
 /* ---------- calendar ---------- */
@@ -1100,6 +1268,10 @@ document.addEventListener('click', async e => {
   const di = t.closest('[data-delidea]'); if (di) { const k = S.myIdeas.findIndex(i => i.id === di.dataset.delidea); if (k >= 0) { const [gone] = S.myIdeas.splice(k, 1); S.favIdeas = S.favIdeas.filter(x => x !== gone.text); save(); renderIdeas(); toast('הרעיון נמחק', () => { S.myIdeas.splice(k, 0, gone); save(); renderIdeas(); }); } return; }
   const uf = t.closest('[data-unfav]'); if (uf) { S.favIdeas = S.favIdeas.filter(x => x !== uf.dataset.unfav); save(); renderIdeas(); updFav(); return; }
   const op = t.closest('[data-open]'); if (op) { openDetail(op.dataset.open); return; }
+  const cm = t.closest('[data-cm]'); if (cm) { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + +cm.dataset.cm, 1); renderList(); return; }
+  const cd = t.closest('[data-day]'); if (cd) { calDay = cd.dataset.day; renderList(); return; }
+  const bg = t.closest('[data-badge]'); if (bg) { const x = BADGES.find(b => b.id === bg.dataset.badge); if (x) toast(`${x.name}: ${x.desc}`); return; }
+  const vm = t.closest('[data-vmerge]'); if (vm) { mergeVillain(vm.dataset.vmerge, vm.dataset.to); return; }
   const b = t.closest('[data-a]'); if (!b) return;
   const it = S.items.find(i => i.id === b.dataset.id); if (!it) return;
   const a = b.dataset.a;
@@ -1107,6 +1279,13 @@ document.addEventListener('click', async e => {
   else if (a === 'done') {
     if (!await ask('לסגור את החשבון?', `הנקמה ב${it.who} בוצעה?`, 'בוצע')) return;
     it.status = 'done'; it.closed = Date.now(); addLog(it, 'בוצעה'); save(); renderAll(); ding(); pop('שולם!');
+    askOutcome(it);
+  }
+  else if (a === 'outcome') askOutcome(it);
+  else if (a === 'day') {
+    if (doneToday(it)) return;
+    (it.days = it.days || []).push(ymd(today())); const n = streak(it);
+    addLog(it, `עשיתי היום · רצף ${n}`); save(); renderAll(); ding(); pop(n > 1 ? `רצף ${n}!` : 'יום ראשון!');
   }
   else if (a === 'forgive') { it.status = 'forgiven'; it.closed = Date.now(); addLog(it, 'נמחלה'); save(); renderAll(); ding('forgive'); pop('נמחל!'); toast(`סלחת ל${it.who}. הנחה של 100%.`); }
   else if (a === 'reopen') { it.status = 'cooking'; delete it.closed; addLog(it, 'נפתחה מחדש'); save(); renderAll(); toast('החשבון נפתח מחדש'); }
@@ -1125,14 +1304,75 @@ $('#topSearch').addEventListener('click', () => { show('list', 'user'); $('#q').
 $('#allVillains').addEventListener('click', () => { setSeg('villains'); show('list', 'user'); });
 $('#seg').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (b) setSeg(b.dataset.s); });
 $('#sort').addEventListener('change', e => { sortBy = e.target.value; renderList(); });
+async function askOutcome(it){
+  const v = await choose('איך זה נגמר?', `מה ${it.who} עשה אחרי הנקמה?`, [{v:'missed', label:'לא שם לב', cls:'navy'}, {v:'noticed', label:'שם לב'}, {v:'sorry', label:'התנצל'}]);
+  if (!v || !OUTCOME[v]) return;
+  it.outcome = v; addLog(it, OUTCOME[v]); save(); renderAll();
+  if (v !== 'sorry') { toast(v === 'missed' ? 'נקמה שקטה. בלי עדים, בלי ראיות.' : 'הוא שם לב. המסר עבר.'); return; }
+  const rest = S.items.filter(i => i !== it && isOpen(i) && vkey(i.who) === vkey(it.who));
+  if (!rest.length) { toast(`${it.who} התנצל. נרשם.`); return; }
+  if (!await ask(`${it.who} התנצל`, rest.length === 1 ? 'יש לו עוד נקמה פתוחה אחת. לסלוח גם עליה?' : `יש לו עוד ${rest.length} נקמות פתוחות. לסלוח על כולן?`, 'לסלוח על הכל')) return;
+  rest.forEach(i => { i.status = 'forgiven'; i.closed = Date.now(); addLog(i, 'נמחלה אחרי התנצלות'); });
+  save(); renderAll(); ding('forgive'); pop('נמחל!');
+  toast(`החשבון של ${it.who} נסגר`, () => { rest.forEach(i => { i.status = 'cooking'; delete i.closed; addLog(i, 'נפתחה מחדש'); }); save(); renderAll(); });
+}
+async function mergeVillain(from, to){
+  from = vkey(from);
+  if (!to) {
+    const others = villains().filter(x => x.name !== from).sort((a,b) => (vnorm(b.name) === vnorm(from)) - (vnorm(a.name) === vnorm(from)) || a.name.localeCompare(b.name, 'he'));
+    if (!others.length) return;
+    to = await choose(`לאחד את ${from} עם…`, 'כל הנקמות שלו יעברו לשם שבוחרים', others.slice(0, 30).map(o => ({v:o.name, label:o.name})));
+    if (!to) return;
+  } else if (!await ask('לאחד?', `כל הנקמות של ${from} יעברו ל${to}`, 'לאחד')) return;
+  const moved = S.items.filter(i => vkey(i.who) === from); if (!moved.length) return;
+  moved.forEach(i => { i.who = to; addLog(i, `אוחד מ${from}`); });
+  save(); openVillain = vkey(to); renderAll(); renderVillain();
+  toast(`${from} ו${to} הם עכשיו נבל אחד`, () => { moved.forEach(i => { i.who = from; addLog(i, 'האיחוד בוטל'); }); save(); openVillain = from; renderAll(); renderVillain(); });
+}
+
+/* ---------- badges ---------- */
+const BADGES = [
+  {id:'first', name:'שורה ראשונה', desc:'רשמת נקמה ראשונה', test:c => c.items >= 1},
+  {id:'paid', name:'שולם', desc:'סגרת נקמה ראשונה', test:c => c.done >= 1},
+  {id:'ten', name:'עשר נקמות', desc:'עשר נקמות בוצעו', test:c => c.done >= 10},
+  {id:'patient', name:'סבלני', desc:'נקמה שבוצעה חודש או יותר אחרי שנרשמה', test:c => c.patient},
+  {id:'kind', name:'סלחן', desc:'סלחת חמש פעמים', test:c => c.forgiven >= 5},
+  {id:'zoo', name:'גן חיות', desc:'עשרה נבלים בחשבון', test:c => c.villains >= 10},
+  {id:'regular', name:'לקוח קבוע', desc:'נבל אחד עם חמש נקמות', test:c => c.maxV >= 5},
+  {id:'week', name:'שבוע רצוף', desc:'נקמה יומית שבעה ימים ברצף', test:c => c.streak >= 7},
+  {id:'inventor', name:'ממציא', desc:'שלושה רעיונות משלך במחולל', test:c => c.mine >= 3},
+  {id:'sorry', name:'התנצלות', desc:'נבל התנצל אחרי נקמה', test:c => c.sorry >= 1},
+  {id:'ninja', name:'נינג׳ה', desc:'שלוש נקמות שאף אחד לא שם לב אליהן', test:c => c.missed >= 3}
+];
+function badgeCtx(){
+  const it = S.items, vs = villains(), done = it.filter(i => i.status === 'done');
+  return {items:it.length, done:done.length, forgiven:it.filter(i => i.status === 'forgiven').length, villains:vs.length,
+    maxV:Math.max(0, ...vs.map(v => v.items.length)), patient:done.some(i => i.closed && i.created && i.closed - i.created >= 30*DAY),
+    streak:Math.max(0, ...it.map(bestStreak)), mine:S.myIdeas.length, sorry:it.filter(i => i.outcome === 'sorry').length, missed:it.filter(i => i.outcome === 'missed').length};
+}
+const earnedBadges = () => { const c = badgeCtx(); return BADGES.filter(b => b.test(c)).map(b => b.id); };
+function renderBadges(){
+  const got = earnedBadges();
+  $('#badgeCount').textContent = `${got.length}/${BADGES.length}`;
+  $('#badges').innerHTML = BADGES.map(b => `<button type="button" class="bdg${got.includes(b.id) ? ' on' : ''}" data-badge="${b.id}" aria-label="${esc(b.name)}: ${esc(b.desc)}${got.includes(b.id) ? '' : ', עוד לא'}">${esc(b.name)}</button>`).join('');
+}
+function checkBadges(){
+  const got = earnedBadges();
+  if (!Array.isArray(S.badgesSeen)) { S.badgesSeen = got; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} return; }
+  const fresh = got.filter(id => !S.badgesSeen.includes(id)); if (!fresh.length) return;
+  S.badgesSeen = S.badgesSeen.concat(fresh); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {}
+  const names = fresh.map(id => BADGES.find(b => b.id === id).name).join(', ');
+  clearTimeout(checkBadges.t); checkBadges.t = setTimeout(() => { if (!undoFn) toast(`הישג חדש: ${names}`); }, 1400);
+}
+
 async function copy(text, ok){ try { await navigator.clipboard.writeText(text); toast(ok); } catch(e) { toast('ההעתקה לא עבדה כאן'); } }
 
 /* ---------- generator ---------- */
 const SRC = [{id:'all', name:'כל הרעיונות'}, {id:'fav', name:'המועדפים'}, {id:'mine', name:'הרעיונות שלי'}];
 function ideaPool(src){
   const mine = S.myIdeas.map(i => ({cat:i.cat, lvl:i.lvl, text:i.text, mine:true, theme:(themeOf(i.text) || {}).id}));
-  if (src === 'mine') return mine;
-  const all = IDEAS.map(i => ({cat:i[0], lvl:i[1], text:i[2]})).concat(THEME_IDEAS, mine);
+  if (src === 'mine') return mine.filter(i => !S.hiddenIdeas.includes(i.text));
+  const all = IDEAS.map(i => ({cat:i[0], lvl:i[1], text:i[2]})).concat(THEME_IDEAS, mine).filter(i => !S.hiddenIdeas.includes(i.text));
   return src === 'fav' ? all.filter(i => S.favIdeas.includes(i.text)) : all;
 }
 function pickIdea(cat, lvl, src, theme){
@@ -1158,7 +1398,7 @@ function renderIdeas(){
   const favs = S.favIdeas.filter(x => !S.myIdeas.some(i => i.text === x)).map(x => `<div class="idea"><span>${esc(x)}<small>מועדף</small></span><button type="button" data-unfav="${esc(x)}">הסרה</button></div>`);
   $('#myIdeas').innerHTML = mine.concat(favs).join('') || '<div class="empty" style="padding:8px">רעיונות משלך ומועדפים יופיעו כאן</div>';
   $('#myCount').textContent = mine.length + favs.length;
-  $('#ideaTotal').textContent = `במחולל יש ${IDEAS.length + THEME_IDEAS.length + S.myIdeas.length} רעיונות`;
+  $('#ideaTotal').textContent = `במחולל יש ${ideaPool('all').length} רעיונות`;
 }
 $('#gcat').innerHTML = chipsHTML('gcat', [{id:'', name:'הפתעה'}, ...CATS], '');
 $('#glvl').innerHTML = chipsHTML('glvl', LVLS, 2);
@@ -1171,7 +1411,7 @@ $('#gbtn').addEventListener('click', () => {
   if (!p) { toast(src === 'fav' ? 'עוד אין מועדפים. מסמנים רעיון שאהבת ב"למועדפים"' : 'עוד אין רעיונות משלך. מוסיפים אותם למטה'); return; }
   genIdea = p; genText = p.out; $('#gtext').textContent = genText;
   $('#gsub').textContent = [p.fit ? `על: ${th.name}` : catName(p.cat), lvlName(p.lvl), p.mine ? 'רעיון שלך' : ''].filter(Boolean).join(' · ');
-  $('#guse').disabled = false; $('#gcopy').disabled = false; $('#gfav').disabled = false; updFav(); ding();
+  $('#guse').disabled = false; $('#gcopy').disabled = false; $('#gfav').disabled = false; $('#gnot').disabled = false; $('#gsend').disabled = false; updFav(); ding();
 });
 $('#guse').addEventListener('click', () => { if (genText) newRevenge(genText, genIdea && genIdea.cat, '', $('#gwhat').value.trim()); });
 function updWhat(){
@@ -1180,6 +1420,19 @@ function updWhat(){
 }
 $('#gwhat').addEventListener('input', updWhat);
 $('#gcopy').addEventListener('click', () => copy(genText, 'הועתק'));
+$('#gnot').addEventListener('click', () => {
+  if (!genIdea) return; const text = genIdea.text;
+  if (!S.hiddenIdeas.includes(text)) S.hiddenIdeas.push(text);
+  save(); renderIdeas(); renderSettings(); $('#gbtn').click();
+  toast('הרעיון הזה לא יוצע שוב', () => { S.hiddenIdeas = S.hiddenIdeas.filter(x => x !== text); save(); renderIdeas(); renderSettings(); });
+});
+const shareText = () => `${genText}\n\nרעיון לנקמה קטנונית מ"חשבון פתוח": ${APP_URL}`;
+$('#gsend').addEventListener('click', async () => {
+  if (!genText) return; const text = shareText();
+  if (navigator.share) { try { await navigator.share({text}); return; } catch(e) { if (e && e.name === 'AbortError') return; } }
+  copy(text, 'הועתק עם קישור. אפשר להדביק לחבר');
+});
+$('#hiddenBack').addEventListener('click', () => { const n = S.hiddenIdeas.length; S.hiddenIdeas = []; save(); renderIdeas(); renderSettings(); toast(n === 1 ? 'הרעיון חזר למחולל' : `${n} רעיונות חזרו למחולל`); });
 $('#gfav').addEventListener('click', () => {
   if (!genIdea) return; const k = S.favIdeas.indexOf(genIdea.text);
   if (k >= 0) { S.favIdeas.splice(k, 1); toast('הוסר מהמועדפים'); } else { S.favIdeas.push(genIdea.text); toast('נשמר במועדפים'); }
@@ -1227,7 +1480,7 @@ async function askPersist(manual){
 $('#persistBtn').addEventListener('click', () => askPersist(true));
 
 /* ---------- backup and transfer ---------- */
-const transferObj = () => ({app:'heshbon-patuah', v:3, items:S.items, myIdeas:S.myIdeas, favIdeas:S.favIdeas});
+const transferObj = () => ({app:'heshbon-patuah', v:4, items:S.items, myIdeas:S.myIdeas, favIdeas:S.favIdeas, hiddenIdeas:S.hiddenIdeas});
 const backupText = () => JSON.stringify(transferObj());
 const b64u = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64u = str => { const t = str.replace(/-/g, '+').replace(/_/g, '/'), s = atob(t + '='.repeat((4 - t.length % 4) % 4)); const a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
@@ -1253,9 +1506,12 @@ function applyImport(d){
     cat:CATS.some(c => c.id === i.cat) ? i.cat : 'work', insult:Math.min(10, Math.max(1, Math.round(+i.insult) || 5)),
     due:/^\d{4}-\d{2}-\d{2}$/.test(i.due) ? i.due : '', status:STATUS[i.status] ? i.status : 'cooking',
     created:+i.created || Date.now(), closed:+i.closed || undefined,
+    outcome:OUTCOME[i.outcome] ? i.outcome : undefined, daily:!!i.daily || undefined,
+    days:Array.isArray(i.days) ? [...new Set(i.days.filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)))].slice(-400) : undefined,
     log:Array.isArray(i.log) ? i.log.filter(l => l && l.e).map(l => ({t:+l.t || Date.now(), e:String(l.e).slice(0,40)})) : [{t:Date.now(), e:'יובאה מגיבוי'}]
   }));
   if (!Array.isArray(d) && Array.isArray(d.myIdeas)) S.myIdeas = d.myIdeas.filter(i => i && i.text).slice(0, 500).map(i => ({id:String(i.id || uid()), cat:CATS.some(c => c.id === i.cat) ? i.cat : 'chat', lvl:[1,2,3].includes(+i.lvl) ? +i.lvl : 2, text:String(i.text).slice(0,200)}));
+  if (!Array.isArray(d) && Array.isArray(d.hiddenIdeas)) S.hiddenIdeas = d.hiddenIdeas.filter(x => typeof x === 'string').slice(0, 500).map(x => x.slice(0,200));
   if (!Array.isArray(d) && Array.isArray(d.favIdeas)) S.favIdeas = d.favIdeas.filter(x => typeof x === 'string').slice(0, 500).map(x => x.slice(0,200));
   save(); renderAll(); toast(`נטענו ${S.items.length} נקמות`);
 }
