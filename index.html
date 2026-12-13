@@ -234,6 +234,7 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
 .bdgs{display:flex;flex-wrap:wrap;gap:8px}
 .bdg{border:2px dashed var(--line);background:none;color:var(--mute);border-radius:99px;min-height:38px;padding:4px 12px;font-size:14px}
 .bdg.on{border:2px solid var(--navy);background:var(--navy);color:#fff;font-weight:700}
+.invlink{width:100%;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--chip);color:var(--ink);padding:8px 12px;font-size:14px;text-align:left}
 #chBtns{display:grid;gap:8px;max-height:52vh;overflow:auto}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pop span{opacity:1;transform:rotate(-8deg)}}
 </style>
@@ -365,6 +366,16 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
       <label><span class="grow"><b>אנימציות</b><small>חותמת קטנה על המסך כשנקמה נרשמת או נסגרת</small></span><input type="checkbox" class="sw" id="fun"></label>
     </div>
     <div class="card">
+      <h3>קישור להתקנה</h3>
+      <p style="margin:0 0 10px;color:var(--mute);font-size:14px">שולחים לחברים, ומי שפותח מקבל את הוראות ההתקנה. כל אחד מקבל חשבון ריק משלו.</p>
+      <input class="invlink" type="text" readonly value="https://itai526.github.io/-1/?install=1" aria-label="הקישור להתקנה" dir="ltr">
+      <div class="btns" style="margin-top:8px">
+        <button class="btn navy" type="button" id="invShare">שליחה לחברים</button>
+        <button class="btn" type="button" id="invCopy">העתקה</button>
+        <button class="btn" type="button" id="invQR">קוד QR</button>
+      </div>
+    </div>
+    <div class="card">
       <h3>העברה לטלפון אחר</h3>
       <p style="margin:0 0 10px;color:var(--mute);font-size:14px">מציגים קוד QR בטלפון הזה וסורקים אותו בטלפון החדש.</p>
       <div class="btns">
@@ -389,7 +400,7 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
     <div class="card set">
       <div><div class="grow"><b>מחיקת כל הנתונים</b><small>כל הנקמות, הפתוחות והסגורות</small></div><button class="btn" type="button" id="wipe">מחיקה</button></div>
     </div>
-    <p style="text-align:center;color:var(--mute);font-size:13px;margin:0">חשבון פתוח · גרסה 2.5<br>לנקמות קטנוניות ובלתי מזיקות בלבד.</p>
+    <p style="text-align:center;color:var(--mute);font-size:13px;margin:0">חשבון פתוח · גרסה 2.6<br>לנקמות קטנוניות ובלתי מזיקות בלבד.</p>
   </section>
 </main>
 
@@ -491,7 +502,7 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
 </div></dialog>
 
 <dialog id="qrDlg"><div class="dc">
-  <h2>העברה לטלפון אחר</h2>
+  <h2 id="qrTitle">העברה לטלפון אחר</h2>
   <div class="qrbox" id="qrBox"></div>
   <p style="margin:0;text-align:center;font-weight:700" id="qrPart" hidden></p>
   <p style="margin:0;color:var(--mute);font-size:14px" id="qrHow"></p>
@@ -510,7 +521,7 @@ dialog ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
 
 <script>
 {
-const KEY = 'heshbon-patuah-v1', APP_URL = 'https://itai526.github.io/-1/';
+const KEY = 'heshbon-patuah-v1', APP_URL = 'https://itai526.github.io/-1/', INSTALL_URL = APP_URL + '?install=1';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1426,7 +1437,7 @@ $('#gnot').addEventListener('click', () => {
   save(); renderIdeas(); renderSettings(); $('#gbtn').click();
   toast('הרעיון הזה לא יוצע שוב', () => { S.hiddenIdeas = S.hiddenIdeas.filter(x => x !== text); save(); renderIdeas(); renderSettings(); });
 });
-const shareText = () => `${genText}\n\nרעיון לנקמה קטנונית מ"חשבון פתוח": ${APP_URL}`;
+const shareText = () => `${genText}\n\nרעיון לנקמה קטנונית מ"חשבון פתוח": ${INSTALL_URL}`;
 $('#gsend').addEventListener('click', async () => {
   if (!genText) return; const text = shareText();
   if (navigator.share) { try { await navigator.share({text}); return; } catch(e) { if (e && e.name === 'AbortError') return; } }
@@ -1632,6 +1643,7 @@ async function showQR(){
   let parts, svgs;
   try { parts = await qrParts(); svgs = parts.map(p => QR.svg(QR.encode(new TextEncoder().encode(p), 'L'), 4)); }
   catch(e) { toast('יש יותר מדי נתונים לקוד. אפשר להעביר בגיבוי לקובץ'); return; }
+  $('#qrTitle').textContent = 'העברה לטלפון אחר';
   let k = 0; const draw = () => { $('#qrBox').innerHTML = svgs[k]; $('#qrPart').textContent = `קוד ${k + 1} מתוך ${parts.length}`; };
   $('#qrPart').hidden = parts.length < 2; draw(); clearInterval(qrTimer);
   if (parts.length > 1) qrTimer = setInterval(() => { k = (k + 1) % parts.length; draw(); }, 1200);
@@ -1641,6 +1653,18 @@ async function showQR(){
   openDlg($('#qrDlg'));
 }
 $('#qrShow').addEventListener('click', showQR);
+const inviteText = () => `חשבון פתוח: אפליקציה קטנה לנקמות קטנוניות ובלתי מזיקות. הקישור להתקנה: ${INSTALL_URL}`;
+$('#invShare').addEventListener('click', async () => {
+  if (navigator.share) { try { await navigator.share({title:'חשבון פתוח', text:inviteText()}); return; } catch(e) { if (e && e.name === 'AbortError') return; } }
+  copy(inviteText(), 'הקישור הועתק. אפשר להדביק בוואטסאפ');
+});
+$('#invCopy').addEventListener('click', () => copy(INSTALL_URL, 'הקישור להתקנה הועתק'));
+$('#invQR').addEventListener('click', () => {
+  clearInterval(qrTimer); $('#qrTitle').textContent = 'קוד להתקנה';
+  $('#qrBox').innerHTML = QR.svg(QR.encode(new TextEncoder().encode(INSTALL_URL), 'M'), 4); $('#qrPart').hidden = true;
+  $('#qrHow').textContent = 'סורקים במצלמה של הטלפון השני, והקישור פותח את חשבון פתוח עם הוראות ההתקנה. הנקמות שלך לא עוברות.';
+  openDlg($('#qrDlg'));
+});
 $('#qrClose').addEventListener('click', () => closeDlg($('#qrDlg')));
 $('#qrDlg').addEventListener('close', () => clearInterval(qrTimer));
 
@@ -1707,12 +1731,13 @@ const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platfo
 let SWR = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (!S.hideInstall) $('#installBanner').hidden = false; });
 window.addEventListener('appinstalled', () => { deferredInstall = null; $('#installBanner').hidden = true; toast('האפליקציה הותקנה'); renderSettings(); askPersist(); });
-async function install(){
+async function install(auto){
   if (standalone()) { toast('האפליקציה כבר מותקנת'); return; }
-  if (deferredInstall) { deferredInstall.prompt(); try { await deferredInstall.userChoice; } catch(e) {} deferredInstall = null; $('#installBanner').hidden = true; return; }
+  if (deferredInstall && auto !== 'auto') { try { deferredInstall.prompt(); } catch(e) {} try { await deferredInstall.userChoice; } catch(e) {} deferredInstall = null; $('#installBanner').hidden = true; return; }
   $('#installHow').innerHTML = isIOS
     ? '<ol><li>פותחים את האפליקציה בספארי</li><li>לוחצים על כפתור השיתוף בתחתית המסך</li><li>בוחרים "הוספה למסך הבית"</li></ol>'
     : '<ol><li>פותחים את האפליקציה בכרום</li><li>לוחצים על שלוש הנקודות למעלה</li><li>בוחרים "התקנת אפליקציה" או "הוספה למסך הבית"</li></ol>';
+  if (fromInvite) $('#installHow').insertAdjacentHTML('beforeend', '<p style="color:var(--mute);font-size:14px;margin:10px 0 0">אם הקישור נפתח בתוך וואטסאפ או אפליקציה אחרת, קודם פותחים אותו בדפדפן: שלוש הנקודות, ואז "פתיחה בדפדפן".</p>');
   if (!SWR) $('#installHow').insertAdjacentHTML('beforeend', '<p style="color:var(--mute);font-size:14px;margin:10px 0 0">כאן זו תצוגה מקדימה. כדי להתקין צריך לפתוח את הגרסה המלאה מהכתובת שבה היא מאוחסנת.</p>');
   openDlg($('#installDlg'));
 }
@@ -1742,10 +1767,11 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 }
 
 /* ---------- start ---------- */
+let fromInvite = false;
 let tipI = Math.floor(Math.random() * TIPS.length);
 const setTip = () => { $('#tip').textContent = TIPS[tipI % TIPS.length]; };
 $('#tipNext').addEventListener('click', () => { tipI++; setTip(); });
-$('#onbGo').addEventListener('click', () => { S.intro = true; save(); $('#onb').hidden = true; });
+$('#onbGo').addEventListener('click', () => { S.intro = true; save(); $('#onb').hidden = true; if (fromInvite && !standalone()) setTimeout(() => install('auto'), 250); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderAll(); checkDue(); } });
 
 load(); setTip(); fillForm(); renderAll(); setBadge();
@@ -1758,6 +1784,7 @@ if (transfer) { S.intro = true; save(); }
 if (qs.get('open')) openDetail(qs.get('open'));
 else if (qs.get('share')) fromShare(qs);
 else if (qs.get('new')) newRevenge();
+if (qs.get('install')) { fromInvite = true; if (S.intro && !transfer && !standalone()) setTimeout(() => install('auto'), 400); }
 if (transfer) receiveTransfer(transfer[1]);
 else if (removedSamples) toast('הנקמות לדוגמה נמחקו מהחשבון. מעכשיו רק שלך');
 if (standalone()) askPersist();
