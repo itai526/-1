@@ -1,5 +1,5 @@
 // חשבון פתוח: עבודה בלי אינטרנט ותזכורות
-const SHELL = 'nekamot-shell-v12';
+const SHELL = 'nekamot-shell-v13';
 const DATA = 'nekamot-data';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
